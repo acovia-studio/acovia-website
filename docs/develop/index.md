@@ -1,29 +1,62 @@
 # 开发文档
 
-本目录记录 `acovia-core` 数据包与服务端维护所需的技术资料。文档以实际代码为准；代码与文档不一致时，应先确认代码行为，再修正文档。
+本文档是 `acovia-core` 数据包与 Acovia 服务端维护的参考手册。文档描述给定提交下数据包的实际结构与行为；当实现与文档不一致时，以实现为准，并应在同一次提交中修正文档。
 
-## 阅读顺序
+## 适用范围
 
-维护者先读数据包总览，再按“定义 → 触发 → 行为”的顺序查阅对应章节：
+| 项目 | 值 |
+| --- | --- |
+| 数据包 | `acovia-core` |
+| 命名空间 | `acovia` |
+| `pack_format` | 121 |
+| 目标版本 | Minecraft 26.x |
+| 服务器版本 | 26.3 |
+
+## 规范用语
+
+本文档使用下列用语描述约束强度：
+
+| 用语 | 含义 |
+| --- | --- |
+| 必须、不得 | 实现必须满足的约束；违反即视为数据包缺陷 |
+| 应当、不应 | 除非有明确理由，否则应遵守的规则 |
+| 可以 | 实现允许的选择 |
+| 实现定义 | 由 Minecraft 版本、服务端核心或原版机制决定，本数据包不作保证 |
+
+未加上述用语的行为描述为事实陈述，不构成额外约束。
+
+## 文档结构
+
+文档按“总览 → 定义 → 触发 → 行为 → 运维”的顺序组织。`acovia-core` 的四层结构见[数据包总览](/develop/datapack)，各层的规范如下：
 
 | 层 | 章节 | 内容 |
 | --- | --- | --- |
-| 总览 | [数据包总览](/develop/datapack) | 分层结构、目录、加载与调度、玩家准入 |
+| 总览 | [数据包总览](/develop/datapack) | 分层、目录、加载与调度、准入模型 |
 | 定义 | [物品与配方](/develop/datapack/items) | 自定义物品、组件、配方、礼包、权限令牌 |
-| 定义 | [附魔](/develop/datapack/enchantments) | 数据驱动附魔、触发条件、商店与测试 |
-| 定义 | [多维度](/develop/datapack/dimensions) | 维度定义、边界传送、新增与删除维度 |
+| 定义 | [附魔](/develop/datapack/enchantments) | 数据驱动附魔、效果、成本、商店 |
+| 定义 | [多维度](/develop/datapack/dimensions) | 维度定义、边界、传送、生命周期 |
 | 定义 | [世界生成](/develop/datapack/worldgen) | 生物群系、地物、放置规则 |
-| 触发 | [进度与判据](/develop/datapack/advancements) | 成员成就、事件触发器、复位、判据 |
-| 行为 | [内置函数](/develop/datapack/functions) | 加载入口、周期任务、玩家生命周期、商店与发放 |
+| 触发 | [进度与判据](/develop/datapack/advancements) | 成员身份、事件触发器、判据、复位 |
+| 行为 | [内置函数](/develop/datapack/functions) | 加载、周期任务、玩家生命周期、商店、发放 |
 
-## 操作文档
+## 运维文档
 
 | 章节 | 内容 |
 | --- | --- |
-| [本地开发与调试](/develop/guide/dev) | 测试服务端、重载、命令、常见故障 |
-| [发布与版本](/develop/guide/release) | 版本号、打包、部署、回滚 |
-| [存档备份](/develop/maintain-save/backup) | 存档结构、文件作用、备份与恢复 |
+| [本地开发与调试](/develop/guide/dev) | 测试环境、安装、重载、命令、故障诊断 |
+| [发布与版本](/develop/guide/release) | 版本号、发布检查、打包、部署、回滚 |
+| [存档备份](/develop/maintain-save/backup) | 存档布局、文件作用、mc-saver、备份与恢复 |
 | [区域迁移](/develop/maintain-save/region-migration) | 区块文件、混合标记、迁移流程 |
-| [管理员模式](/develop/maintain-save/admin-mode) | 单人存档内切换至管理员模式 |
+| [管理员模式](/develop/maintain-save/admin-mode) | 在单人存档中切换管理员元数据 |
 
-先完成数据包的本地验证，再修改存档；涉及存档的操作按[维护文档](/develop/maintain-save)执行。
+## 一致性要求
+
+1. 数据包中的标识符、默认值、价格与数量发生变化时，引用该数据的全部文档页面必须在同一提交中更新。
+2. 玩家可见的变化必须记录于[更新日志](/server/changelog)。
+3. 涉及存档布局或迁移的改动必须先在副本上验证，并按[维护文档](/develop/maintain-save)执行。
+4. 文档中的示例以 `acovia-core` 的对应文件为准；示例省略的字段不构成对实现的约束。
+
+## 参考
+
+- [acovia-core](https://github.com/acovia-studio/acovia-core)：数据包源码
+- [docs-go](https://github.com/fovlin/docs-go)：本站使用的文档生成器

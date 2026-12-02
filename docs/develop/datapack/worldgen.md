@@ -1,18 +1,38 @@
 # 世界生成
 
-世界生成文件位于 `data/acovia/worldgen/`。当前数据包定义了一个生物群系 `acovia:ancient_forest`，以及该群系使用的地物、树木与植被。该群系由 `acovia:niravos` 固定使用。
+世界生成文件位于 `data/acovia/worldgen/`。数据包定义一个生物群系 `acovia:ancient_forest`，以及该群系使用的地物与放置规则。该群系由 `acovia:niravos` 固定使用；本页规定其组成与修改约束。
 
 ## 生物群系
 
 `worldgen/biome/ancient_forest.json` 定义以下属性：
 
-- 无降水，温度为 0.7。
-- 天空与雾的颜色为 `#cfc3af`，水色为 `#7f9fcf`。
-- 使用洞穴、峡谷与下界洞穴雕刻器。
-- 不生成动物；生成器列表已被移除。
-- 地表由古草、古花、化石、巨型蘑菇、丛林树、竹子与古树组成。
+| 属性 | 值 |
+| --- | --- |
+| 降水 | 无（`has_precipitation: false`） |
+| 温度 | `0.7` |
+| 温度修饰 | `none` |
+| 天空与雾颜色 | `#cfc3af` |
+| 水色 | `#7f9fcf` |
+| 雕刻器 | `cave`、`cave_extra_underground`、`canyon`、`nether_cave` |
+| 生物生成（`spawners`） | 未声明，不配置动物生成 |
 
-群系的 `features` 数组按生成阶段排列，依次包含湖泊、岩石、怪物房间、蘑菇、矿石、泉水、植被与顶层冻结。修改数组顺序会改变地物生成阶段，必须对照原版群系的阶段索引。
+群系的 `features` 数组按生成阶段排列，当前内容如下：
+
+| 阶段 | 内容 |
+| --- | --- |
+| 0 | 空 |
+| 1 | 地下与地表熔岩湖 |
+| 2 | `acovia:local_forest_rock` |
+| 3 | 怪物房间（浅层与深层） |
+| 4 | 巨型棕色蘑菇、巨型红色蘑菇 |
+| 5 | 空 |
+| 6 | 矿物、沙盘、黏土盘与沙砾盘 |
+| 7 | 空 |
+| 8 | 水源与熔岩源 |
+| 9 | 古花、巨型丛林树、古草、丛林树、煤炭化石、古橡木、带灰化土的竹子、古云杉、原始松林树 |
+| 10 | 顶层冻结 |
+
+数组索引即生成阶段。修改顺序会改变地物进入的生成阶段，必须对照原版群系的阶段编号。
 
 ## 生成流程
 
@@ -21,30 +41,60 @@
 - `configured_feature/` 定义地物本身，例如树木的高度、树叶类型与根系。
 - `placed_feature/` 定义放置规则，例如出现次数、高度分布与生物群系过滤。
 
-`feature/` 目录中的同名文件为历史遗留定义，当前生效的是 `configured_feature/` 与 `placed_feature/`。修改地物时应编辑后两者，不应修改 `feature/`。
+`feature/` 目录中的同名文件为历史遗留定义，当前不生效。修改地物时必须编辑 `configured_feature/` 与 `placed_feature/`，不得修改 `feature/`。
 
 ### 古树
 
-`ancient_oak` 与 `ancient_spruce` 使用巨型丛林树干放置器：
+`ancient_oak` 与 `ancient_spruce` 均使用巨型丛林树干放置器：
 
-- 主干基础高度为 16，随机附加 16 与 16，因此高度范围为 16 至 48。
-- `ancient_oak` 的树叶约 90% 为杜鹃叶、10% 为开花杜鹃叶；`ancient_spruce` 使用云杉叶。
-- 根系使用红树林根系，垂直偏移范围为 8 至 32。
+| 参数 | 值 |
+| --- | --- |
+| `type` | `minecraft:mega_jungle_trunk_placer` |
+| `base_height` | 16 |
+| `height_rand_a` | 16 |
+| `height_rand_b` | 16 |
+| 高度范围 | 16 至 48 |
 
-树干、树叶与根系均由 `configured_feature` 定义；出现频率与高度分布由 `placed_feature` 控制。
+树干、树叶与根系均由 `configured_feature` 定义：
+
+- `ancient_oak` 的树叶为加权列表：杜鹃叶权重 9，开花杜鹃叶权重 1，即约 90% 与 10%。
+- `ancient_spruce` 的树叶列表仅含云杉叶。
+- 两者均使用 `jungle_foliage_placer`：`height` 为 2，`offset` 为 0，`radius` 为 3。
+- 根系使用 `mangrove_root_placer`，`trunk_offset_y` 为 8 至 32，`max_root_length` 为 16，`max_root_width` 为 12，`random_skew_chance` 为 0.8；根系方块使用对应原木，泥泞根系使用泥土。
+
+`ancient_oak` 的地表装饰器将树下可替换方块改为苔藓块，并铺苔藓地毯与开花杜鹃；`ancient_spruce` 改用灰化土，并生成甜浆果丛与萤火虫灌木。
 
 ### 古花与古草
 
-`ancient_flower` 与 `ancient_grass` 为简单植被地物。`flower.list` 保存可用花朵的标识符列表；`get_all_flower.py` 用于从游戏数据生成该列表。新增花朵时，应重新生成列表并检查 `configured_feature` 中的引用。
+`ancient_flower` 与 `ancient_grass` 为 `simple_block` 地物，使用 `rule_based_state_provider`：仅当目标位置可存活 `tall_grass` 时放置。
 
-### 其他地物
+- `ancient_grass` 的权重为：矮草 20、高草 40、蕨 20、灌木 20。
+- `ancient_flower` 的权重表由 `flower.list` 生成。该列表当前含 31 项，过滤以 `leaves` 结尾的 2 项后得到 29 项，每项权重 100。`get_all_flower.py` 读取 `flower.list`，过滤以 `leaves` 结尾的条目，并重写 `ancient_flower.json` 的权重表。
 
-- `vegetal_fossil_coal`：煤炭化石。
-- `surface_huge_brown_mushroom`、`surface_huge_red_mushroom`：巨型蘑菇。
-- `local_forest_rock`：地表岩石。
-- `vegetal_bamboo_some_podzol`、`vegetal_jungle_tree`、`vegetal_mega_jungle_tree`、`vegetal_trees_old_growth_pine_taiga`：混合植被。
+新增花朵时，必须更新 `flower.list`，重新运行生成脚本，并检查 `configured_feature` 中的引用。
 
-## 修改流程
+### 放置规则
+
+`placed_feature/` 中的出现次数与高度图如下：
+
+| 放置文件 | 对应地物 | 次数 | 高度图 |
+| --- | --- | --- | --- |
+| `vegetal_ancient_flower` | `acovia:ancient_flower` | 32 | `MOTION_BLOCKING_NO_LEAVES` |
+| `vegetal_ancient_grass` | `acovia:ancient_grass` | 128 | `MOTION_BLOCKING_NO_LEAVES` |
+| `vegetal_ancient_oak` | `acovia:ancient_oak` | 64 | `OCEAN_FLOOR` |
+| `vegetal_ancient_spruce` | `acovia:ancient_spruce` | 64 | `OCEAN_FLOOR` |
+| `vegetal_fossil_coal` | `minecraft:fossil_coal` | 2 | `MOTION_BLOCKING_NO_LEAVES` |
+| `vegetal_bamboo_some_podzol` | `minecraft:bamboo_some_podzol` | 2 | `MOTION_BLOCKING_NO_LEAVES` |
+| `vegetal_jungle_tree` | `minecraft:jungle_tree` | 4 | `MOTION_BLOCKING_NO_LEAVES` |
+| `vegetal_mega_jungle_tree` | `minecraft:mega_jungle_tree` | 4 | `MOTION_BLOCKING_NO_LEAVES` |
+| `vegetal_trees_old_growth_pine_taiga` | `minecraft:trees_old_growth_pine_taiga` | 4 | `MOTION_BLOCKING_NO_LEAVES` |
+| `surface_huge_brown_mushroom` | `minecraft:huge_brown_mushroom` | 稀有度 1/4 | `MOTION_BLOCKING_NO_LEAVES` |
+| `surface_huge_red_mushroom` | `minecraft:huge_red_mushroom` | 稀有度 1/4 | `MOTION_BLOCKING_NO_LEAVES` |
+| `local_forest_rock` | `minecraft:forest_rock` | 稀有度 1/2 | `MOTION_BLOCKING_NO_LEAVES` |
+
+所有放置规则都应用 `surface_water_depth_filter`，最大水深为 0，并带有生物群系过滤。
+
+## 修改约束
 
 1. 在 `configured_feature/` 中修改或新增地物定义。
 2. 在 `placed_feature/` 中定义放置规则。
