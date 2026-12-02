@@ -1,12 +1,14 @@
 # 本地开发与调试
 
-本地环境用于验证数据包改动，不应用于生产存档。测试世界应独立于服务器世界，避免调试命令与实验性修改影响玩家数据。
+本地环境用于验证数据包改动，不得用于生产存档。测试世界必须独立于服务器世界，避免调试命令与实验性修改影响玩家数据。
 
 ## 环境要求
 
-- Minecraft Java 版 26.x 服务端，推荐 Paper。
-- 与服务端版本匹配的 Java 运行时；26.x 服务端要求 Java 25。
-- 数据包 `acovia-core`，`pack_format` 为 121。
+| 项目 | 要求 |
+| --- | --- |
+| Minecraft | Java 版 26.x 服务端，推荐 Paper |
+| Java | 与服务端版本匹配的运行时；26.x 要求 Java 25 |
+| 数据包 | `acovia-core`，`pack_format` 为 121 |
 
 ## 安装数据包
 
@@ -14,7 +16,7 @@
 2. 停止服务器。
 3. 将 `acovia-core` 放入 `world/datapacks/acovia-core/`，或将打包后的 ZIP 放入 `world/datapacks/`。
 4. 启动服务器，执行 `/datapack list`，确认数据包处于启用状态。
-5. 若数据包未出现在列表中，检查目录层级：ZIP 根目录应直接包含 `pack.mcmeta` 与 `data/`。
+5. 若数据包未出现在列表中，检查目录层级：ZIP 根目录必须直接包含 `pack.mcmeta` 与 `data/`。
 
 ## 重载与重启
 
@@ -26,7 +28,7 @@
 | 修改 `pack.mcmeta` | 重启服务器 |
 | 修改服务器配置或插件 | 重启服务器 |
 
-`/reload` 会重新执行 `acovia:load`。周期函数在重新排期前会清除自身调度，因此不会重复执行。
+`/reload` 会重新执行 `acovia:load`。周期函数在重新排期前清除自身调度，因此不会重复执行。
 
 ## 常用命令
 
@@ -46,27 +48,21 @@
 | `/place feature acovia:<id>` | 单独测试地物 |
 | `/forceload add <区块>` | 保持测试区块加载 |
 
-函数报错会在服务端日志中给出文件与行号。修改函数后先执行 `/reload`，再重复触发条件；不应仅依赖客户端提示。
+函数报错会在服务端日志中给出文件与行号。修改函数后必须先执行 `/reload`，再重复触发条件；不得仅依赖客户端提示判断结果。
 
-## 故障排除
+## 故障诊断
 
-**数据包未加载。** 检查 `pack.mcmeta` 的 `pack_format`、目录层级与 `datapack list` 输出。
-
-**加载函数未执行。** 检查 `data/minecraft/tags/function/load.json` 是否包含 `acovia:load`；也可手动执行 `/function acovia:load`。
-
-**维度不存在。** 新增维度后未重启服务器，或 `dimension` JSON 的生成器无效。查看启动日志中的维度注册错误。
-
-**商店交易未更新。** 交易由函数写入村民的 `Offers`；需在村民旁执行对应函数，并在修改后 `/reload`。
-
-**附魔无法附加。** 检查 `supported_items` 是否包含目标物品，以及 `exclusive_set` 是否与已有附魔冲突。
-
-**周期函数重复执行。** 检查函数是否在重新排期前执行 `schedule clear`。
-
-**玩家一直处于冒险模式。** 检查该玩家是否拥有 `acovia:welcome_to_acovia`，以及 `acovia:cycle/enforce_whitelist` 是否在 `/schedule list` 中。
-
-**使用邀请函后没有礼包。** 礼包由 `welcome_to_acovia` 的奖励函数发放；若该进度已被授予，奖励不会重复执行。测试时先撤回进度，再重新使用邀请函。
-
-**世界生成没有变化。** 已生成的区块不会因数据包修改而改变；应在新区块中验证，或按[区域迁移](/develop/maintain-save/region-migration)处理。
+| 现象 | 可能原因 | 处理 |
+| --- | --- | --- |
+| 数据包未加载 | `pack.mcmeta` 的 `pack_format` 不符，或目录层级错误 | 检查 `pack.mcmeta`、ZIP 根目录与 `/datapack list` 输出 |
+| 加载函数未执行 | `data/minecraft/tags/function/load.json` 未包含 `acovia:load` | 检查标签文件；也可手动执行 `/function acovia:load` |
+| 维度不存在 | 新增维度后未重启，或 `dimension` JSON 的生成器无效 | 查看启动日志中的维度注册错误；重启服务器 |
+| 商店交易未更新 | 交易由函数写入村民的 `Offers` | 在村民旁执行对应函数，并在修改后 `/reload` |
+| 附魔无法附加 | `supported_items` 不含目标物品，或 `exclusive_set` 冲突 | 检查附魔 JSON 与已有附魔 |
+| 周期函数重复执行 | 函数未在重新排期前执行 `schedule clear` | 按“先清除、再排期”的顺序修正 |
+| 玩家一直处于冒险模式 | 玩家没有 `acovia:welcome_to_acovia`，或 `enforce_whitelist` 未排期 | 检查进度状态与 `/schedule list` |
+| 使用邀请函后没有礼包 | `welcome_to_acovia` 已被授予，奖励不会重复执行 | 先撤回进度，再重新使用邀请函 |
+| 世界生成没有变化 | 已生成的区块不随数据包修改而改变 | 在新区块中验证，或按[区域迁移](/develop/maintain-save/region-migration)处理 |
 
 ## 发布前检查
 
