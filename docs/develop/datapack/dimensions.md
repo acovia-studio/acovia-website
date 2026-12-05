@@ -6,11 +6,11 @@
 
 | 标识符 | 用途 | 类型 | 生成器 | 边界 |
 | --- | --- | --- | --- | --- |
-| `minecraft:overworld` | 建造 | 原版 | 原版 | 12288 格 |
+| `minecraft:overworld` | 建造 | 原版 | 原版 | 8182 格 |
 | `acovia:resola` | 采集 | `minecraft:overworld` | 主世界噪声 | 无 |
 | `acovia:niravos` | 流放 | `acovia:niravos` | 固定古森林 | 无 |
 
-主世界世界边界以 `(0, 0)` 为中心，边长 12288 格。可安全活动的区域由判据另行限制，见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
+主世界世界边界以 `(0, 0)` 为中心，边长 8182 格。可安全活动的区域由判据另行限制，见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
 
 ### acovia:resola
 
@@ -80,13 +80,15 @@
 
 ```mcfunction
 execute in minecraft:overworld run worldborder center 0.0 0.0
-execute in minecraft:overworld run worldborder set 12288
+execute in minecraft:overworld run worldborder set 8182
 ```
 
-世界边界为边长 12288 格，范围为 -6144 至 6144。数据包不使用世界边界表示可活动区域，而由 `predicate/is_beyond_border` 定义两块保护区：
+世界边界为边长 8182 格，范围为 -4091 至 4091。数据包不使用世界边界表示可活动区域，而由 `predicate/is_beyond_border` 定义两块保护区：
 
 1. 中心保护区：`x ∈ [-512, 512]` 且 `z ∈ [-512, 512]`。
 2. 东部矩形保护区：`x ∈ [4096, 6144]` 且 `z ∈ [-1024, 1024]`。
+
+当前边界为 8182 格，东部保护区整体落在边界之外，实际不可达；只有中心保护区处于边界内。若需要启用东部保护区，应先把世界边界恢复到至少 12288 格。
 
 判据要求执行者位于 `minecraft:overworld`，且不落在上述任一区域内。满足判据时，`tick_listener/beyond_border` 触发 `hook/advancement/border_tip`：
 
