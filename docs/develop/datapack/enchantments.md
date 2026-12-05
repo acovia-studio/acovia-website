@@ -1,6 +1,6 @@
 # 附魔
 
-自定义附魔使用数据驱动的 `enchantment` JSON，位于 `data/acovia/enchantment/`。附魔声明适用物品、效果、成本与互斥关系；行为由原版效果类型或 `run_function` 调用 `function/enchantment/` 完成。本页规定各附魔的配置与行为。
+自定义附魔使用数据驱动的 `enchantment` JSON，位于 `data/acovia/enchantment/`。附魔声明适用物品、效果、成本与互斥关系；行为由原版效果类型或 `run_function` 调用 `function/hook/enchantment/` 完成。本页规定各附魔的配置与行为。
 
 ## 定义
 
@@ -19,7 +19,7 @@
 | `exclusive_set` | 标识符数组 | 互斥附魔 |
 | `effects` | 对象 | 按触发时机分组的效果列表 |
 
-`effects` 的键是触发时机（如 `minecraft:hit_block`、`minecraft:post_attack`、`minecraft:post_piercing_attack`），值是效果数组。效果可使用原版类型（`explode`、`replace_block`、`item_damage`、`attributes` 等），也可通过 `run_function` 调用函数。需要复杂逻辑时，行为必须写入 `function/enchantment/`，JSON 只声明触发条件与执行者。
+`effects` 的键是触发时机（如 `minecraft:hit_block`、`minecraft:post_attack`、`minecraft:post_piercing_attack`），值是效果数组。效果可使用原版类型（`explode`、`replace_block`、`item_damage`、`attributes` 等），也可通过 `run_function` 调用函数。需要复杂逻辑时，行为必须写入 `function/hook/enchantment/`，JSON 只声明触发条件与执行者。
 
 ## 附魔一览
 
@@ -32,7 +32,7 @@
 | `acovia:make_way` | Makeway | 金铲（Make Way Rod） | 将土径替换为石质路面 | 48 绿宝石 + 1 钻石，12 本 |
 | `acovia:imprison` | Imprison | 成书 | 将目标送入 `acovia:niravos` | 不出售 |
 
-商店价格由 `function/entity/magic_book_store` 写入，单次交易交付多本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
+商店价格由 `function/set/magic_book_store` 写入，单次交易交付多本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
 
 ## Control_AI
 
@@ -50,7 +50,7 @@
 效果由两部分组成：
 
 1. `minecraft:attributes`：以 `add_multiplied_base` 对 `minecraft:attack_damage` 施加 `-1`，使攻击伤害减少 100%。
-2. `minecraft:post_piercing_attack`：调用 `acovia:enchantment/toggle_mob_ai`。
+2. `minecraft:post_piercing_attack`：调用 `acovia:hook/enchantment/toggle_mob_ai`。
 
 `toggle_mob_ai` 选择执行位置 16 格内最近的非玩家实体，切换其 `NoAI` 状态，使其面向执行者，并生成铜火粒子。该附魔被列入 `data/minecraft/tags/enchantment/curse.json`，与绑定诅咒、消失诅咒同组。
 
@@ -70,7 +70,7 @@
 效果如下：
 
 - `minecraft:item_damage`：以 `set` 将损伤设为 384，使弓在触发后损坏。
-- `minecraft:hit_block`：当触发实体的 NBT 中 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `tnt`、`create_fire` 为 `true`、归属使用者的爆炸，并调用 `acovia:enchantment/destroy_arrow`。
+- `minecraft:hit_block`：当触发实体的 NBT 中 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `tnt`、`create_fire` 为 `true`、归属使用者的爆炸，并调用 `acovia:hook/enchantment/destroy_arrow`。
 - `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 2、`block_interaction` 为 `tnt`、`create_fire` 为 `true` 的爆炸，并调用同一函数。
 
 `destroy_arrow` 生成熔岩粒子，召唤 `explosion_power` 为 128、引信为 -1、`block_state` 为空气的 TNT，随后移除执行实体。TNT 的爆炸威力远高于原版 TNT。
@@ -90,7 +90,7 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `true`、归属使用者的爆炸，并调用 `acovia:enchantment/explode_arrow`。
+- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `true`、归属使用者的爆炸，并调用 `acovia:hook/enchantment/explode_arrow`。
 - `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `true` 的爆炸，并调用同一函数。
 
 `explode_arrow` 生成末地烛、熔岩与爆炸粒子；若执行者不在主世界，额外召唤 `explosion_power` 为 4 的 TNT，然后移除执行实体（仅限箭）。
@@ -110,8 +110,8 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，调用 `acovia:enchantment/lightning_hit_block`，在落点 3 格内选择最近的实体（排除箭）召唤闪电。
-- `minecraft:post_attack`：当伤害来源不是直接攻击时，调用 `acovia:enchantment/strike_lightning`，在受击者位置召唤闪电。
+- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，调用 `acovia:hook/enchantment/lightning_hit_block`，在落点 3 格内选择最近的实体（排除箭）召唤闪电。
+- `minecraft:post_attack`：当伤害来源不是直接攻击时，调用 `acovia:hook/enchantment/strike_lightning`，在受击者位置召唤闪电。
 
 ## Makeway
 
@@ -151,11 +151,11 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 | `slots` | `mainhand`、`offhand` |
 | `exclusive_set` | 空 |
 
-效果为 `minecraft:post_attack` 调用 `acovia:enchantment/imprison_target`。函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；目标已在该维度时直接返回，不重复传送，也不播放传送表现。成书页中的 `ETERNITY` 点击事件调用同一函数。
+效果为 `minecraft:post_attack` 调用 `acovia:hook/enchantment/imprison_target`。函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；目标已在该维度时直接返回，不重复传送，也不播放传送表现。成书页中的 `ETERNITY` 点击事件调用同一函数。
 
 ## 商店
 
-`function/entity/magic_book_store` 写入以下交易：
+`function/set/magic_book_store` 写入以下交易：
 
 | 附魔书 | 支付 | 单次交付 | 交易上限 |
 | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 新增附魔必须满足以下条件：
 
 1. 在 `data/acovia/enchantment/` 下创建 JSON，声明 `supported_items`、`slots`、`effects` 与全部成本字段。
-2. 若效果需要函数，在 `function/enchantment/` 下创建函数，并在 JSON 中通过 `run_function` 引用。
+2. 若效果需要函数，在 `function/hook/enchantment/` 下创建函数，并在 JSON 中通过 `run_function` 引用。
 3. 若附魔属于诅咒，将其加入 `data/minecraft/tags/enchantment/curse.json`。
 4. 若需在商店出售，在 `magic_book_store` 中添加交易；价格、数量与 `maxUses` 必须与本页一致。
 5. 在测试存档中使用 `/enchant`、铁砧与商店分别验证。
@@ -182,6 +182,6 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 
 - `/enchant <玩家> acovia:<id> 1` 可直接附加附魔。
 - 铁砧用于验证 `anvil_cost` 与互斥关系。
-- 商店交易需在村民旁执行 `function acovia:entity/magic_book_store` 后检查。
+- 商店交易需在村民旁执行 `function acovia:set/magic_book_store` 后检查。
 - 弓类附魔应验证射击、命中方块、命中生物与耐久消耗。
 - `imprison` 应验证目标已在 `acovia:niravos` 时不重复传送。

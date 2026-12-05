@@ -7,8 +7,8 @@
 | 层 | 位置 | 职责 |
 | --- | --- | --- |
 | 定义层 | `recipe/` | 规定基础物品、外观、组件与合成方式 |
-| 触发层 | `advancement/` | 以 `custom_data` 识别物品的使用事件 |
-| 行为层 | `function/item/` | 执行传送、加入与流放等效果 |
+| 触发层 | `advancement/item_hook/` | 以 `custom_data` 识别物品的使用事件 |
+| 行为层 | `function/hook/` | 执行传送、加入与流放等效果 |
 
 物品定义遵循以下规则：
 
@@ -17,15 +17,15 @@
 3. `item_name`、`item_model`、颜色与音效可以修改；`custom_data` 键是兼容性接口，修改它会使已有物品失去行为。
 4. 需要区分实例的物品应使用独立键，不得复用其他物品的键。
 
-源文件中的组件名可能带 `minecraft:` 前缀，也可能省略；本页示例按原文件引用。
+源文件中的组件名可能带 `minecraft:` 前缀，也可能省略；本页示例为便于阅读可能省略前缀，以源文件为准。
 
 ## 物品一览
 
 | 物品 | `custom_data` 键 | 获取 | 触发进度 | 行为 |
 | --- | --- | --- | --- | --- |
-| Eroven | `acovia:eroven` | 无序合成：任意花朵 + 钻石 | `use_eroven` | 致命伤害时免死并送回主城 |
-| Rewind Scroll | `acovia:rewind_scroll` | 无序合成：纸 + 末影珍珠 | `use_rewind_scroll` | 使用 2 秒后送回主城 |
-| Invitation | `acovia:invitation` | `acovia:get/invitation` | `use_invitation` | 使用 1 秒后正式加入 |
+| Eroven | `acovia:eroven` | 无序合成：任意花朵 + 钻石 | `item_hook/use_eroven` | 致命伤害时免死并送回主城 |
+| Rewind Scroll | `acovia:rewind_scroll` | 无序合成：纸 + 末影珍珠 | `item_hook/use_rewind_scroll` | 使用 2 秒后送回主城 |
+| Invitation | `acovia:invitation` | `acovia:get/invitation` | `item_hook/use_invitation` | 使用 1 秒后正式加入 |
 | Magic Rod | — | 有序合成：钻石、木棍、青金石 | — | Control_AI 的载体 |
 | Make Way Rod | — | 有序合成：下界之星、命令方块 | — | 自带 Makeway，对土径铺路 |
 | The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | Imprison 的载体，设计为权限令牌 |
@@ -75,7 +75,7 @@ Eroven 以不死图腾为基础物品，用于在致命伤害后保留玩家生�
 
 ### 行为
 
-玩家受到致命伤害时，`death_protection` 先给予以下状态，随后进度 `use_eroven` 触发 `item/on_use_eroven`：
+玩家受到致命伤害时，`death_protection` 先给予以下状态，随后进度 `item_hook/use_eroven` 触发 `hook/advancement/respawn`：
 
 | 状态 | 时长 | 等级 |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ Eroven 以不死图腾为基础物品，用于在致命伤害后保留玩家生�
 | 抗性提升 | 1.5 秒（30 tick） | X |
 | 生命恢复 | 1.5 秒（30 tick） | X |
 
-`on_use_eroven` 依次执行：撤回 `use_eroven`；向全服发送一条以玩家选择器开头的英文公告；生成末地烛粒子；施加 1 秒失明；在主世界以 `spreadplayers 172.5 66.5 1 1 false @s` 将玩家送往主城广场。
+`hook/advancement/respawn` 依次执行：撤回 `item_hook/use_eroven`；向全服发送一条以玩家选择器开头的英文公告；生成末地烛粒子；施加 1 秒失明；在主世界以 `spreadplayers 172.5 66.5 1 1 false @s` 将玩家送往主城广场。
 
 ## Rewind Scroll
 
@@ -119,7 +119,7 @@ Rewind Scroll 以附魔书为基础物品，用于在消耗后返回主城。
 
 ### 行为
 
-消耗动作耗时 2 秒。进度 `use_rewind_scroll`（`minecraft:consume_item`）触发 `item/on_use_rewind_scroll`，后者撤回进度、生成末地烛粒子、施加 1 秒失明，并在主世界以 `spreadplayers 172.5 66.5 1 1 false @s` 将玩家送往主城广场。
+消耗动作耗时 2 秒。进度 `item_hook/use_rewind_scroll`（`minecraft:consume_item`）触发 `hook/advancement/to_spawnpoint`，后者撤回进度、生成末地烛粒子、施加 1 秒失明，并在主世界以 `spreadplayers 172.5 66.5 1 1 false @s` 将玩家送往主城广场。
 
 ## Invitation
 
@@ -153,7 +153,7 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
 
 ### 行为
 
-消耗动作耗时 1 秒。进度 `use_invitation`（`minecraft:consume_item`）只匹配 `custom_data` 中的 `acovia:invitation`，不限制基础物品。奖励函数 `item/on_use_invitation` 撤回 `use_invitation`，授予 `welcome_to_acovia`；该进度的奖励函数 `player/setup_new_player` 负责切换生存模式并发放新手礼包。
+消耗动作耗时 1 秒。进度 `item_hook/use_invitation`（`minecraft:consume_item`）只匹配 `custom_data` 中的 `acovia:invitation`，不限制基础物品。奖励函数 `hook/advancement/join_acovia` 撤回 `item_hook/use_invitation`，授予 `welcome_to_acovia`；该进度的奖励函数 `hook/new_player_gift` 负责切换生存模式并发放新手礼包。
 
 ## Magic Rod
 
@@ -194,7 +194,7 @@ AAA
 
 ### 行为
 
-Magic Rod 本身不含使用逻辑。`acovia:control_ai` 的 `attributes` 效果以 `add_multiplied_base` 将攻击伤害减少 100%，命中时由 `post_piercing_attack` 调用 `enchantment/toggle_mob_ai`。附魔定义见[附魔](/develop/datapack/enchantments)。
+Magic Rod 本身不含使用逻辑。`acovia:control_ai` 的 `attributes` 效果以 `add_multiplied_base` 将攻击伤害减少 100%，命中时由 `post_piercing_attack` 调用 `hook/enchantment/toggle_mob_ai`。附魔定义见[附魔](/develop/datapack/enchantments)。
 
 ## Make Way Rod
 
@@ -226,8 +226,8 @@ Make Way Rod 以金铲为基础物品，自带 `acovia:make_way` 附魔，用于
       "rules": [
         { "blocks": "#minecraft:mineable/pickaxe", "correct_for_drops": true },
         { "blocks": "#minecraft:mineable/shovel", "correct_for_drops": true },
-        { "blocks": "#mineable/axe", "correct_for_drops": true },
-        { "blocks": "#mineable/hoe", "correct_for_drops": true }
+        { "blocks": "#minecraft:mineable/axe", "correct_for_drops": true },
+        { "blocks": "#minecraft:mineable/hoe", "correct_for_drops": true }
       ]
     },
     "minecraft:enchantments": { "acovia:make_way": 1 }
@@ -265,18 +265,18 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 }
 ```
 
-书页中的 `ETERNITY` 片段带有 `click_event`，执行 `function acovia:enchantment/imprison_target`。`click_event` 与文本同属一个组件；修改书页会使权限判定失败，必须同步维护 `click_event`。
+书页中的 `ETERNITY` 片段带有 `click_event`，执行 `function acovia:hook/enchantment/imprison_target`。`click_event` 与文本同属一个组件；修改书页会使权限判定失败，必须同步维护 `click_event`。
 
 ### 行为
 
-- 玩家手持该书命中生物时，`acovia:imprison` 的 `post_attack` 效果调用 `enchantment/imprison_target`。
+- 玩家手持该书命中生物时，`acovia:imprison` 的 `post_attack` 效果调用 `hook/enchantment/imprison_target`。
 - 点击书页中的 `ETERNITY` 直接执行同一函数。
 - 函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；目标已在该维度时不重复传送，也不播放传送表现。
 - 该书的 `custom_data` 与书页内容满足 `predicate/has_permission` 的其他要求，但配方标题与判据中的标题大小写不一致，新合成的书不能通过判定；判定规则见[权限令牌](#权限令牌)。
 
 ## 新手礼包
 
-`Acovia Starter Kit` 不是可合成物品，而是 `welcome_to_acovia` 的奖励产物。`player/setup_new_player` 在授予进度时先将玩家设为生存模式，再发放一个黄色潜影盒，其 `item_name` 为 `Acovia Starter Kit`，颜色为 `#ff8f00`。
+`Acovia Starter Kit` 不是可合成物品，而是 `welcome_to_acovia` 的奖励产物。`hook/new_player_gift` 在授予进度时先将玩家设为生存模式，再发放一个黄色潜影盒，其 `item_name` 为 `Acovia Starter Kit`，颜色为 `#ff8f00`。
 
 礼包使用潜影盒 27 个槽位中的 26 个，内容按槽位规定如下：
 
@@ -305,22 +305,22 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 
 ## 商店集成
 
-主城商店由 `function/entity/` 中的函数写入最近的村民。三个函数均以执行位置为基准，选择 5 格内最近的村民，只合并 `Invulnerable` 与 `Offers`；`log_store` 与 `stone_store` 另设 `VillagerData` 等级 5，`magic_book_store` 不修改等级。三个函数都不生成村民。
+主城商店由 `function/set/` 中的函数写入最近的村民。三个函数均以执行位置为基准，选择 5 格内最近的村民，只合并 `Invulnerable` 与 `Offers`；`log_store` 与 `stone_store` 另设 `VillagerData` 等级 5，`magic_book_store` 不修改等级。三个函数都不生成村民。
 
 ### 资源管理局
 
-`entity/log_store` 设置村民等级 5，并写入 9 条原木交易；`entity/stone_store` 设置村民等级 5，并写入 13 条石材交易。两类交易均为 1 颗绿宝石换 12 个方块。
+`set/log_store` 设置村民等级 5，并写入 9 条原木交易；`set/stone_store` 设置村民等级 5，并写入 13 条石材交易。两类交易均为 1 颗绿宝石换 12 个方块。
 
 | 函数 | 交易数 | 支付 | 获得 | 上限 |
 | --- | --- | --- | --- | --- |
-| `entity/log_store` | 9 | 绿宝石 ×1 | 原木 ×12 | 256 |
-| `entity/stone_store` | 13 | 绿宝石 ×1 | 方块 ×12 | 前 9 条为 256；后 4 条未声明，采用游戏默认值 |
+| `set/log_store` | 9 | 绿宝石 ×1 | 原木 ×12 | 256 |
+| `set/stone_store` | 13 | 绿宝石 ×1 | 方块 ×12 | 前 9 条为 256；后 4 条未声明，采用游戏默认值 |
 
 原木覆盖橡木、云杉、白桦、金合欢、樱花、丛林、深色橡木、红树与苍白橡木。石材覆盖圆石、石头、花岗岩、安山岩、闪长岩、砖块、沙子、沙砾、平滑石头、白色混凝土、黑色混凝土、深板岩与深板岩圆石。
 
 ### 附魔商店
 
-`entity/magic_book_store` 不设置村民等级，写入 8 条交易。自定义附魔书直接出售，不再要求魔导书作为底物。
+`set/magic_book_store` 不设置村民等级，写入 8 条交易。自定义附魔书直接出售，不再要求魔导书作为底物。
 
 | 支付 | 获得 | 单次交付 | 上限 |
 | --- | --- | --- | --- |
@@ -356,8 +356,8 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 新增自定义物品必须满足以下条件：
 
 1. 在 `recipe/` 中定义配方，确定基础物品、组件与合成方式；行为物品必须写入稳定的 `custom_data` 键。
-2. 在 `advancement/` 中定义触发器，匹配该 `custom_data`，奖励函数指向新的行为函数。
-3. 在 `function/item/` 中实现行为，并在函数开头撤回对应进度，保证行为可重复触发。
+2. 在 `advancement/item_hook/` 中定义触发器，匹配该 `custom_data`，奖励函数指向新的行为函数。
+3. 在 `function/hook/` 中实现行为，并在函数开头撤回对应进度，保证行为可重复触发。
 4. 若物品需要权限或特殊判定，在 `predicate/` 中定义判据，并使判据与配方组件逐字段一致。
 5. 若物品通过商店发放，在对应的村民交易函数中添加条目，并声明 `maxUses`。
 6. 在测试存档中验证合成、使用、死亡、重进与跨维度行为。

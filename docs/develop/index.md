@@ -7,6 +7,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 数据包 | `acovia-core` |
+| 仓库 | `git@github.com:acovia-studio/acovia-core.git` |
 | 命名空间 | `acovia` |
 | `pack_format` | 121 |
 | 目标版本 | Minecraft 26.x |
@@ -31,13 +32,13 @@
 
 | 层 | 章节 | 内容 |
 | --- | --- | --- |
-| 总览 | [数据包总览](/develop/datapack) | 分层、目录、加载与调度、准入模型 |
+| 总览 | [数据包总览](/develop/datapack) | 分层、目录、加载与调度、准入模型、边界模型 |
 | 定义 | [物品与配方](/develop/datapack/items) | 自定义物品、组件、配方、礼包、权限令牌 |
 | 定义 | [附魔](/develop/datapack/enchantments) | 数据驱动附魔、效果、成本、商店 |
-| 定义 | [多维度](/develop/datapack/dimensions) | 维度定义、边界、传送、生命周期 |
+| 定义 | [多维度](/develop/datapack/dimensions) | 维度定义、边界与保护、传送、生命周期 |
 | 定义 | [世界生成](/develop/datapack/worldgen) | 生物群系、地物、放置规则 |
 | 触发 | [进度与判据](/develop/datapack/advancements) | 成员身份、事件触发器、判据、复位 |
-| 行为 | [内置函数](/develop/datapack/functions) | 加载、周期任务、玩家生命周期、商店、发放 |
+| 行为 | [内置函数](/develop/datapack/functions) | 加载、周期任务、玩家生命周期、边界、商店、发放 |
 
 ## 运维文档
 
@@ -58,5 +59,5 @@
 
 ## 参考
 
-- [acovia-core](https://github.com/acovia-studio/acovia-core)：数据包源码
+- [acovia-core](https://github.com/acovia-studio/acovia-core)：数据包源码，克隆地址 `git@github.com:acovia-studio/acovia-core.git`
 - [docs-go](https://github.com/fovlin/docs-go)：本站使用的文档生成器
