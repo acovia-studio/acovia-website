@@ -26,6 +26,7 @@
 | Eroven | `acovia:eroven` | 无序合成：任意花朵 + 钻石 | `item_hook/use_eroven` | 致命伤害时免死并送回主城 |
 | Rewind Scroll | `acovia:rewind_scroll` | 无序合成：纸 + 末影珍珠 | `item_hook/use_rewind_scroll` | 使用 2 秒后送回主城 |
 | Invitation | `acovia:invitation` | `acovia:get/invitation` | `item_hook/use_invitation` | 使用 1 秒后正式加入 |
+| Control Panel | `acovia:control_panel` | 有序合成：4 铁锭 + 1 钻石 | `item_hook/use_control_panel` | 右键打开职业/服务器菜单，并恢复到原手 |
 | Magic Rod | — | 有序合成：钻石、木棍、青金石 | — | Control_AI 的载体 |
 | Make Way Rod | — | 有序合成：下界之星、命令方块 | — | 自带 Makeway，对土径铺路 |
 | The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | Imprison 的载体，设计为权限令牌 |
@@ -274,32 +275,107 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 - 函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；目标已在该维度时不重复传送，也不播放传送表现。
 - 该书的 `custom_data` 与书页内容满足 `predicate/has_permission` 的其他要求，但配方标题与判据中的标题大小写不一致，新合成的书不能通过判定；判定规则见[权限令牌](#权限令牌)。
 
+## Control Panel
+
+Control Panel 以 `minecraft:nether_star` 为基础物品，是玩家打开职业与服务器菜单的入口。
+
+### 定义
+
+配方为有序合成：
+
+```text
+" I "
+"IDI"
+" I "
+```
+
+`I` 为铁锭，`D` 为钻石。结果物品的关键组件如下（节选）：
+
+```json
+{
+  "id": "minecraft:nether_star",
+  "components": {
+    "item_name": { "text": "Control Panel", "color": "gold", "bold": true },
+    "lore": [
+      { "text": "Right-click to open the control panel", "color": "gray", "italic": false },
+      { "text": "Jobs · Server transfer", "color": "dark_gray", "italic": false }
+    ],
+    "rarity": "rare",
+    "max_stack_size": 1,
+    "enchantment_glint_override": true,
+    "consumable": {
+      "animation": "none",
+      "sound": "minecraft:item.book.page_turn",
+      "has_consume_particles": false,
+      "consume_seconds": 0
+    },
+    "custom_data": { "acovia:control_panel": true }
+  }
+}
+```
+
+同一组组件同时用于 `recipe/control_panel.json`、`loot_table/item/control_panel.json` 与新手礼包的槽位 26。`acovia:item/give_control_panel` 从战利品表发放一个控制面板。
+
+### 行为
+
+右键触发 `item_hook/use_control_panel`（`minecraft:consume_item`），奖励函数 `hook/advancement/use_control_panel`：
+
+1. 撤回 `item_hook/use_control_panel`。
+2. 读取 `predicate/has_control_panel_mainhand` 与 `has_control_panel_offhand`：
+   - 主手匹配：`command_poi=32`
+   - 主手不匹配、副手匹配：`command_poi=33`
+   - 两者都不匹配：`command_poi=34`
+3. 直接执行 `dialog show @s acovia:menu`。
+
+下一次 tick 的 `command_poi` 分发调用 `poi_command/restore_mainhand`、`restore_offhand` 或 `restore_inventory`。处理器先执行 `reserved_state` 回到 `1`，再按手位恢复：
+
+```mcfunction
+loot replace entity @s weapon.mainhand loot acovia:item/control_panel
+loot replace entity @s weapon.offhand loot acovia:item/control_panel
+loot give @s loot acovia:item/control_panel
+```
+
+`consumable.consume_seconds` 为 0，消耗在包处理阶段完成；分发在包处理之后执行，因此恢复不会被随后的消耗吞掉。实现不使用 `acovia_restore`、tag、宏函数或每 tick 轮询。
+
+::: note
+普通玩家通过配方或新手礼包获得控制面板；管理员可以用 `/function acovia:item/give_control_panel` 直接发放。控制面板的 `custom_data` 是兼容性接口，改名或改材质时不要修改它。
+:::
+
 ## 新手礼包
 
 `Acovia Starter Kit` 不是可合成物品，而是 `welcome_to_acovia` 的奖励产物。`hook/new_player_gift` 在授予进度时先将玩家设为生存模式，再发放一个黄色潜影盒，其 `item_name` 为 `Acovia Starter Kit`，颜色为 `#ff8f00`。
 
-礼包使用潜影盒 27 个槽位中的 26 个，内容按槽位规定如下：
+礼包使用潜影盒的全部 27 个槽位；烟花放在潜影盒内，不单独发放到玩家背包。内容按槽位规定如下：
 
 | 槽位 | 内容 |
 | --- | --- |
-| 0 | 钻石 ×64 |
+| 0 | 钻石 ×24 |
 | 1 | 绿宝石 ×64 |
-| 2 | 面包 ×64 |
-| 3–4 | 云杉原木 ×64（合计 128） |
-| 5–12 | 钻石剑、镐、锹、斧、头盔、胸甲、护腿、靴子；均附耐久 III 与经验修补 I |
-| 13 | 鞘翅；耐久 III 与经验修补 I |
-| 14 | 盾牌；耐久 III 与经验修补 I |
-| 15 | 弓；力量 V、耐久 III 与经验修补 I |
-| 16 | 箭 ×64 |
-| 17 | 火把 ×64 |
-| 18 | 工作台 |
-| 19 | 熔炉 |
-| 20 | 白色床 |
-| 21 | 水桶 |
-| 22 | 煤炭 ×32 |
-| 23 | 金苹果 ×8 |
-| 24 | 末影珍珠 ×8 |
-| 25 | 末影箱 |
+| 2 | 铁锭 ×64 |
+| 3 | 云杉原木 ×64 |
+| 4 | 烟花 ×64（`flight_duration` 为 1） |
+| 5 | 面包 ×64 |
+| 6 | 煤炭 ×32 |
+| 7 | 火把 ×64 |
+| 8 | 金苹果 ×8 |
+| 9 | 钻石剑；耐久 III、经验修补 I |
+| 10 | 钻石镐；耐久 III、经验修补 I |
+| 11 | 钻石锹；耐久 III、经验修补 I |
+| 12 | 钻石斧；耐久 III、经验修补 I |
+| 13 | 弓；力量 V、耐久 III、经验修补 I |
+| 14 | 箭 ×64 |
+| 15 | 盾牌；耐久 III、经验修补 I |
+| 16 | 鞘翅；耐久 III、经验修补 I |
+| 17 | 末影珍珠 ×8 |
+| 18 | 钻石头盔；耐久 III、经验修补 I |
+| 19 | 钻石胸甲；耐久 III、经验修补 I |
+| 20 | 钻石护腿；耐久 III、经验修补 I |
+| 21 | 钻石靴；耐久 III、经验修补 I |
+| 22 | 工作台 |
+| 23 | 熔炉 |
+| 24 | 白色床 |
+| 25 | 水桶 |
+| 26 | Control Panel |
 
 礼包在每次授予 `welcome_to_acovia` 时发放一次。正常流程中该进度只授予一次，因此重复使用邀请函不会再次发放礼包；测试时须先撤回该进度。
 

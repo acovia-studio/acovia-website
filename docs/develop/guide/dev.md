@@ -42,6 +42,8 @@
 | `/advancement revoke <玩家> only acovia:<id>` | 复位进度 |
 | `/enchant <玩家> acovia:<id> 1` | 附加附魔 |
 | `/function acovia:get/invitation` | 发放邀请函 |
+| `/function acovia:item/give_control_panel` | 发放控制面板 |
+| `/scoreboard players get <玩家> command_poi` | 检查命令分发状态 |
 | `/function acovia:set/magic_book_store` | 在村民旁写入附魔商店交易 |
 | `/advancement grant <玩家> only acovia:welcome_to_acovia` | 模拟正式加入，触发新手礼包 |
 | `/data get entity <实体>` | 检查实体数据与组件 |
@@ -62,7 +64,10 @@
 | 附魔无法附加 | `supported_items` 不含目标物品，或 `exclusive_set` 冲突 | 检查附魔 JSON 与已有附魔 |
 | 周期函数重复执行 | 函数未在重新排期前执行 `schedule clear` | 按“先清除、再排期”的顺序修正 |
 | 玩家一直处于冒险模式 | 玩家没有 `acovia:welcome_to_acovia`，或 `enforce_whitelist` 未排期 | 检查进度状态与 `/schedule list` |
-| 首次加入未进入冒险模式 | `tick_listener/first_join` 已被撤回或未注册 | 重新授予该进度，检查奖励函数路径 |
+| 首次加入未初始化 | `command_poi` 未触发 `initialize_player` | 检查 `tick_listener/trigger_command_poi`、分发函数与玩家的 `command_poi` 分值 |
+| 控制面板不恢复 | `command_poi` 未写入 `32/33/34`，或恢复处理器未执行 | 检查 `item_hook/use_control_panel`、手位判据与分发函数；使用后分值应回到 `1` |
+| 职业按钮无反应 | 对话按钮未写入 `command_poi`，或 `job/setup` 未执行 | 检查 `dialog/job_select.json` 的 `trigger` 命令、分发函数与 `/schedule list` |
+| 传送失败 | `function-permission-level` 不足，或接收服未开启 `accepts-transfers` | 检查 `server.properties` 与接收服配置 |
 | 越界后没有提示或伤害 | `tick_listener/beyond_border` 未触发，或判据不匹配 | 检查 `is_beyond_border` 与玩家坐标、维度 |
 | 使用邀请函后没有礼包 | `welcome_to_acovia` 已被授予，奖励不会重复执行 | 先撤回进度，再重新使用邀请函 |
 | 世界生成没有变化 | 已生成的区块不随数据包修改而改变 | 在新区块中验证，或按[区域迁移](/develop/maintain-save/region-migration)处理 |
@@ -70,11 +75,13 @@
 ## 发布前检查
 
 1. `/reload` 后无函数报错。
-2. `acovia:load` 正常执行，两个周期任务已排期，主世界边界为 12288 格。
-3. 三个维度均可进入；中心与东部保护区的越界提示与伤害正常，`acovia:resola` 由服务端入口进入。
+2. `acovia:load` 正常执行，两个周期任务已排期，主世界边界为 8182 格。
+3. 三个维度均可进入；中心保护区的越界提示与伤害正常，`acovia:resola` 由服务端入口进入。
 4. 新玩家流程完整：访客模式 → 使用 Invitation → 生存模式与 Starter Kit。
-5. 五个配方产物可合成；Eroven、Rewind Scroll 与 Invitation 的使用行为正确。
-6. 六种附魔可附加，效果与商店价格一致。
-7. 商店交易在村民旁执行后完整出现。
-8. 新生成的区块使用预期群系与地物。
-9. 按[备份](/develop/maintain-save/backup)完成生产存档备份。
+5. 控制面板可合成或发放，右键打开 Control Panel，职业与服务器按钮可用；使用后控制面板回到原手，`command_poi` 回到 `1`。
+6. 九个职业均可选择，队伍前缀正确，退出职业后前缀移除。
+7. 六个配方产物可合成；Eroven、Rewind Scroll、Invitation 与 Control Panel 的使用行为正确。
+8. 六种附魔可附加，效果与商店价格一致。
+9. 商店交易在村民旁执行后完整出现。
+10. 新生成的区块使用预期群系与地物。
+11. 按[备份](/develop/maintain-save/backup)完成生产存档备份。

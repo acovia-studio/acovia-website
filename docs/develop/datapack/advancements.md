@@ -7,8 +7,8 @@
 | 类型 | 进度 | 是否显示 | 作用 |
 | --- | --- | --- | --- |
 | 成员身份 | `welcome_to_acovia` | 显示在进度界面 | 表示玩家已正式加入，奖励新手礼包 |
-| 物品触发器 | `item_hook/use_eroven`、`item_hook/use_invitation`、`item_hook/use_rewind_scroll` | 不显示 | 将物品使用事件接到函数 |
-| 状态触发器 | `tick_listener/first_join`、`tick_listener/beyond_border` | 不显示 | 首次加入初始化与越界告警 |
+| 物品触发器 | `item_hook/use_eroven`、`item_hook/use_invitation`、`item_hook/use_rewind_scroll`、`item_hook/use_control_panel` | 不显示 | 将物品使用事件接到函数 |
+| 状态触发器 | `tick_listener/trigger_command_poi`、`tick_listener/beyond_border` | 不显示 | 命令分发与越界告警 |
 
 事件触发器与状态触发器没有 `display` 字段。`welcome_to_acovia` 有 `display`，但条件为 `minecraft:impossible`，只能由函数或命令授予。
 
@@ -20,12 +20,13 @@
 | `item_hook/use_eroven` | `minecraft:used_totem` | 物品为不死图腾，且 `custom_data` 含 `acovia:eroven` | `acovia:hook/advancement/respawn` |
 | `item_hook/use_rewind_scroll` | `minecraft:consume_item` | `custom_data` 含 `acovia:rewind_scroll` | `acovia:hook/advancement/to_spawnpoint` |
 | `item_hook/use_invitation` | `minecraft:consume_item` | `custom_data` 含 `acovia:invitation` | `acovia:hook/advancement/join_acovia` |
-| `tick_listener/first_join` | `minecraft:tick` | 无 | `acovia:hook/advancement/init_player` |
+| `item_hook/use_control_panel` | `minecraft:consume_item` | `custom_data` 含 `acovia:control_panel` | `acovia:hook/advancement/use_control_panel` |
+| `tick_listener/trigger_command_poi` | `minecraft:tick` | `command_poi` 不在 `1..2` | `acovia:hook/advancement/trigger_command_poi` |
 | `tick_listener/beyond_border` | `minecraft:location` | 玩家满足 `acovia:is_beyond_border` | `acovia:hook/advancement/border_tip` |
 
 `welcome_to_acovia` 的显示属性为：标题 `Welcome To Acovia!`，描述 `Join Acovia!`，图标 `nether_star`，背景 `block/redstone_block`。该进度没有可完成的原版条件，只作为成员标记存在。
 
-`tick_listener/first_join` 在玩家首次进入时执行一次 `init_player`，将玩家设为冒险模式。该进度不会被撤回，因此每位玩家只执行一次；数据包加载后，尚未持有该进度的在线玩家也会在下一次 tick 执行一次，随后由 `enforce_whitelist` 恢复成员的游戏模式。
+`tick_listener/trigger_command_poi` 是唯一的命令分发入口。条件为 `command_poi` 不在稳态区间 `1..2`；满足条件时调用分发函数，撤回自身、补 `0`、重新启用触发计分板，并按分值执行对应的 `poi_command/` 处理器，详见[内置函数](/develop/datapack/functions#command_poi-调度)。
 
 `tick_listener/beyond_border` 在玩家位置变化并满足判据时触发。奖励函数 `border_tip` 撤回该进度、显示 actionbar 提示并造成伤害；玩家仍停留在保护区外时，位置条件再次满足会重新触发。
 
@@ -37,16 +38,31 @@
 advancement revoke @s only acovia:item_hook/use_eroven
 ```
 
-`acovia:cycle/reset_triggers` 每 1200 tick 撤回三个物品触发器与 `tick_listener/beyond_border`，作为钩子中途失败时的兜底。该函数不撤回 `first_join` 与 `welcome_to_acovia`；前者用于一次性初始化，后者表示成员身份，必须保留。
+`item_hook/use_control_panel` 的奖励函数 `hook/advancement/use_control_panel` 同样在第一行撤回自身。`tick_listener/trigger_command_poi` 由分发函数在每次触发时撤回，以便下一次分值变化时重新触发。
 
-新增物品触发器时，奖励函数必须在开头包含对应的撤回命令；否则该物品的行为在兜底复位前只会生效一次。周期任务不应依赖 `minecraft:tick` 进度实现，应使用 `schedule`，见[内置函数](/develop/datapack/functions)。
+`acovia:cycle/reset_triggers` 每 1200 tick 撤回以下进度，作为触发器中途失败时的兜底：
+
+```text
+item_hook/use_eroven
+item_hook/use_invitation
+item_hook/use_rewind_scroll
+item_hook/use_control_panel
+tick_listener/beyond_border
+tick_listener/trigger_command_poi
+```
+
+该函数不撤回 `welcome_to_acovia`；该进度表示成员身份，必须保留。周期任务不应依赖临时进度保存状态；需要玩家动作时使用 `command_poi`，需要成员身份时使用 `welcome_to_acovia`。
 
 ## 判据
 
 | 判据 | 条件 | 用途 |
 | --- | --- | --- |
+| `acovia:has_control_panel_mainhand` | 主手为 `nether_star`，且 `custom_data` 含 `acovia:control_panel` | 控制面板主手分类 |
+| `acovia:has_control_panel_offhand` | 副手为 `nether_star`，且 `custom_data` 含 `acovia:control_panel` | 控制面板副手分类 |
 | `acovia:is_beyond_border` | 位于主世界，且不落在中心保护区或东部矩形保护区 | 越界提示与伤害 |
 | `acovia:has_permission` | 主手持有匹配作者、标题、页内容与 `custom_data` 的成书 | 管理权限判定 |
+
+`has_control_panel_mainhand` 与 `has_control_panel_offhand` 使用 `entity_properties.equipment`，只检查对应手位的物品与 `custom_data`，不依赖显示名称。`hook/advancement/use_control_panel` 用它们决定 `command_poi` 的 `32/33/34`。
 
 `is_beyond_border` 由两个条件合成：
 
@@ -65,8 +81,10 @@ advancement revoke @s only acovia:item_hook/use_eroven
 
 - `/advancement grant <玩家> only acovia:welcome_to_acovia`：模拟正式加入，检查礼包与生存模式。
 - `/advancement revoke <玩家> only acovia:welcome_to_acovia`：恢复访客状态，检查 `enforce_whitelist` 是否在 20 tick 内切回冒险模式。
-- `/advancement grant <玩家> only acovia:item_hook/use_eroven`：直接测试奖励函数；`item_hook/use_invitation` 与 `item_hook/use_rewind_scroll` 同理。
-- `/advancement revoke <玩家> only acovia:tick_listener/first_join` 后重新授予：验证首次加入初始化。
+- `/advancement grant <玩家> only acovia:item_hook/use_eroven`：直接测试奖励函数；`use_invitation`、`use_rewind_scroll` 与 `use_control_panel` 同理。
+- `/execute as <玩家> if predicate acovia:has_control_panel_mainhand run say ok`：验证控制面板主手判据；副手判据用 `has_control_panel_offhand`。
+- `/scoreboard players get <玩家> command_poi`：检查分发状态；控制面板使用后应回到 `1`。
+- `/advancement revoke <玩家> only acovia:tick_listener/trigger_command_poi`：复位命令分发进度。
 - `/execute as <玩家> if predicate acovia:is_beyond_border run say ok`：验证越界判据。
 - 修改进度或判据后执行 `/reload`，再重复触发条件。
 
@@ -78,5 +96,6 @@ advancement revoke @s only acovia:item_hook/use_eroven
 2. 在 `rewards.function` 中指定奖励函数，函数放在 `function/hook/advancement/` 或对应的 `function/hook/` 目录。
 3. 物品触发器必须在奖励函数开头撤回该进度，保证行为可重复触发。
 4. 触发条件依赖物品组件时使用 `custom_data`，不得依赖显示名称；`custom_data` 的键必须与配方一致。
-5. 在测试存档中验证首次触发、重复触发与重新进入后的状态。
-6. 更新本页与[更新日志](/server/changelog)。
+5. 需要玩家上下文的后续动作优先写入 `command_poi`，由唯一 tick 分发处理；不要为每个物品新建 tick 进度。
+6. 在测试存档中验证首次触发、重复触发与重新进入后的状态。
+7. 更新本页与[更新日志](/server/changelog)。
