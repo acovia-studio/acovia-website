@@ -42,6 +42,7 @@
 | `/advancement revoke <玩家> only acovia:<id>` | 复位进度 |
 | `/enchant <玩家> acovia:<id> 1` | 附加附魔 |
 | `/function acovia:get/invitation` | 发放邀请函 |
+| `/function acovia:set/magic_book_store` | 在村民旁写入附魔商店交易 |
 | `/advancement grant <玩家> only acovia:welcome_to_acovia` | 模拟正式加入，触发新手礼包 |
 | `/data get entity <实体>` | 检查实体数据与组件 |
 | `/schedule list` | 查看已排期的函数 |
@@ -57,18 +58,20 @@
 | 数据包未加载 | `pack.mcmeta` 的 `pack_format` 不符，或目录层级错误 | 检查 `pack.mcmeta`、ZIP 根目录与 `/datapack list` 输出 |
 | 加载函数未执行 | `data/minecraft/tags/function/load.json` 未包含 `acovia:load` | 检查标签文件；也可手动执行 `/function acovia:load` |
 | 维度不存在 | 新增维度后未重启，或 `dimension` JSON 的生成器无效 | 查看启动日志中的维度注册错误；重启服务器 |
-| 商店交易未更新 | 交易由函数写入村民的 `Offers` | 在村民旁执行对应函数，并在修改后 `/reload` |
+| 商店交易未更新 | 交易由 `function/set/` 写入村民的 `Offers` | 在村民旁执行对应函数，并在修改后 `/reload` |
 | 附魔无法附加 | `supported_items` 不含目标物品，或 `exclusive_set` 冲突 | 检查附魔 JSON 与已有附魔 |
 | 周期函数重复执行 | 函数未在重新排期前执行 `schedule clear` | 按“先清除、再排期”的顺序修正 |
 | 玩家一直处于冒险模式 | 玩家没有 `acovia:welcome_to_acovia`，或 `enforce_whitelist` 未排期 | 检查进度状态与 `/schedule list` |
+| 首次加入未进入冒险模式 | `tick_listener/first_join` 已被撤回或未注册 | 重新授予该进度，检查奖励函数路径 |
+| 越界后没有提示或伤害 | `tick_listener/beyond_border` 未触发，或判据不匹配 | 检查 `is_beyond_border` 与玩家坐标、维度 |
 | 使用邀请函后没有礼包 | `welcome_to_acovia` 已被授予，奖励不会重复执行 | 先撤回进度，再重新使用邀请函 |
 | 世界生成没有变化 | 已生成的区块不随数据包修改而改变 | 在新区块中验证，或按[区域迁移](/develop/maintain-save/region-migration)处理 |
 
 ## 发布前检查
 
 1. `/reload` 后无函数报错。
-2. `acovia:load` 正常执行，三个周期任务已排期，主世界边界为 1024 格。
-3. 三个维度均可进入，边界传送与流放落点正常。
+2. `acovia:load` 正常执行，两个周期任务已排期，主世界边界为 12288 格。
+3. 三个维度均可进入；中心与东部保护区的越界提示与伤害正常，`acovia:resola` 由服务端入口进入。
 4. 新玩家流程完整：访客模式 → 使用 Invitation → 生存模式与 Starter Kit。
 5. 五个配方产物可合成；Eroven、Rewind Scroll 与 Invitation 的使用行为正确。
 6. 六种附魔可附加，效果与商店价格一致。
