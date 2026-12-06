@@ -26,7 +26,6 @@
 
 ```mcfunction
 scoreboard objectives add command_poi trigger
-scoreboard objectives remove acovia_restore
 scoreboard players enable @a command_poi
 
 function acovia:cycle/enforce_whitelist
@@ -40,7 +39,7 @@ function acovia:job/setup
 
 规则如下：
 
-1. `load` 创建唯一的 `command_poi` 触发计分板，并移除旧版本遗留的 `acovia_restore`。
+1. `load` 创建唯一的 `command_poi` 触发计分板。
 2. 两个 `cycle/` 函数在加载时各执行一次，并在函数内部排期。
 3. 主世界世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`，范围为 -4091 至 4091。
 4. 其他维度不设置世界边界。
@@ -59,11 +58,9 @@ acovia:tick_listener/trigger_command_poi
 
 ```mcfunction
 advancement revoke @s only acovia:tick_listener/trigger_command_poi
-scoreboard players add @s command_poi 0
 scoreboard players enable @s command_poi
 
 execute if score @s command_poi matches 0 run return run function acovia:poi_command/initialize_player
-execute if score @s command_poi matches -1 run return run function acovia:poi_command/migrate_legacy
 
 execute if score @s command_poi matches 32 run return run function acovia:poi_command/restore_mainhand
 execute if score @s command_poi matches 33 run return run function acovia:poi_command/restore_offhand
@@ -86,10 +83,11 @@ execute if score @s command_poi matches 97 run return run function acovia:poi_co
 function acovia:poi_command/reserved_state
 ```
 
+`scoreboard players enable @s command_poi` 会为没有分数的玩家创建 `0` 分，因此新玩家会进入 `initialize_player`；不需要额外的 `scoreboard players add ... 0`。
+
 | 分值 | 处理 | 说明 |
 | ---: | --- | --- |
 | `0` | `initialize_player` | 首次初始化、解锁配方、设置 `1` 或 `2` |
-| `-1` | `migrate_legacy` | 旧分数迁移 |
 | `1` | 稳态 | 已加入 |
 | `2` | 稳态 | 访客 |
 | `32` | `restore_mainhand` | 控制面板主手恢复 |
@@ -100,7 +98,7 @@ function acovia:poi_command/reserved_state
 | `96` | `switch_to_acovia` | 传送至 Acovia |
 | `97` | `switch_to_login` | 传送至登录服 |
 
-每个 `poi_command/` 处理器在开头调用 `reserved_state`，把 `command_poi` 设回 `1`，再执行动作。分发函数使用 `return`，因此不会继续执行后面的分支。未列出的分值由末尾的 `reserved_state` 兜底。
+每个 `poi_command/` 处理器在开头调用 `reserved_state`，按 `welcome_to_acovia` 把 `command_poi` 设回 `1`（已加入）或 `2`（访客），再执行动作。分发函数使用 `return`，因此不会继续执行后面的分支。未列出的分值由末尾的 `reserved_state` 兜底。
 
 `command_poi` 是事件队列，不是通用状态存储。对话按钮通过 `trigger command_poi set <值>` 写入；函数内部通过 `scoreboard players set @s command_poi <值>` 直接写入。稳态只有 `1` 与 `2`。
 
@@ -139,9 +137,9 @@ tick_listener/trigger_command_poi
 进入服务器
   └─ command_poi 未设置
        └─ initialize_player（0）
-            ▸ 冒险模式 + 解锁控制面板配方
+            ▸ 启用触发 + 解锁控制面板配方
             ▸ 有 welcome_to_acovia：生存模式 + command_poi=1
-            ▸ 无 welcome_to_acovia：command_poi=2
+            ▸ 无 welcome_to_acovia：冒险模式 + command_poi=2
 
 无 welcome_to_acovia
   └─ cycle/enforce_whitelist（每 20 tick）
@@ -157,9 +155,8 @@ tick_listener/trigger_command_poi
 
 | 函数 | 执行者 | 前置条件 | 行为 |
 | --- | --- | --- | --- |
-| `acovia:poi_command/initialize_player` | 玩家 | `command_poi=0` | 冒险模式、启用触发、解锁控制面板配方；按成员身份设置生存模式与 `1`，或设置 `2` |
-| `acovia:poi_command/migrate_legacy` | 玩家 | `command_poi=-1` | 回到 `1`；没有成员身份时改为 `2` |
-| `acovia:poi_command/reserved_state` | 玩家 | 任意 | 将 `command_poi` 设为 `1` |
+| `acovia:poi_command/initialize_player` | 玩家 | `command_poi=0` | 启用触发、解锁控制面板配方；非成员设为冒险模式 + `2`，成员设为生存模式 + `1` |
+| `acovia:poi_command/reserved_state` | 玩家 | 任意 | 按 `welcome_to_acovia` 将 `command_poi` 设为 `1`（成员）或 `2`（访客） |
 | `acovia:hook/apply_visitor_mode` | 玩家 | `command_poi=2` | 设为冒险模式，并在 actionbar 显示未加入白名单的提示 |
 | `acovia:hook/advancement/join_acovia` | 玩家 | 使用 Invitation | 撤回 `item_hook/use_invitation`，授予 `welcome_to_acovia` |
 | `acovia:hook/new_player_gift` | 玩家 | 获得 `welcome_to_acovia` | 设为生存模式，解锁控制面板配方，发放黄色潜影盒 `Acovia Starter Kit` |
@@ -193,7 +190,7 @@ tick_listener/trigger_command_poi
    - 都不匹配：`command_poi=34`
 3. 同一函数直接打开 `acovia:menu`。
 4. 下一次 tick 分发调用 `poi_command/restore_mainhand`、`restore_offhand` 或 `restore_inventory`。
-5. 恢复函数先执行 `reserved_state`（回到 `1`），再从 `acovia:item/control_panel` 战利品表恢复：
+5. 恢复函数先执行 `reserved_state`（回到 `1` 或 `2`），再从 `acovia:item/control_panel` 战利品表恢复：
    - 主手：`loot replace entity @s weapon.mainhand loot acovia:item/control_panel`
    - 副手：`loot replace entity @s weapon.offhand loot acovia:item/control_panel`
    - 回退：`loot give @s loot acovia:item/control_panel`

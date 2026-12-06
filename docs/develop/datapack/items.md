@@ -327,7 +327,7 @@ Control Panel 以 `minecraft:nether_star` 为基础物品，是玩家打开职�
    - 两者都不匹配：`command_poi=34`
 3. 直接执行 `dialog show @s acovia:menu`。
 
-下一次 tick 的 `command_poi` 分发调用 `poi_command/restore_mainhand`、`restore_offhand` 或 `restore_inventory`。处理器先执行 `reserved_state` 回到 `1`，再按手位恢复：
+下一次 tick 的 `command_poi` 分发调用 `poi_command/restore_mainhand`、`restore_offhand` 或 `restore_inventory`。处理器先执行 `reserved_state` 回到 `1` 或 `2`，再按手位恢复：
 
 ```mcfunction
 loot replace entity @s weapon.mainhand loot acovia:item/control_panel
