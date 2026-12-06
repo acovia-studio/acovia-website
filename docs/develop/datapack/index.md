@@ -64,7 +64,6 @@ acovia-core/
 
 ```mcfunction
 scoreboard objectives add command_poi trigger
-scoreboard objectives remove acovia_restore
 scoreboard players enable @a command_poi
 
 function acovia:cycle/enforce_whitelist
@@ -76,7 +75,7 @@ execute in minecraft:overworld run worldborder set 8182
 function acovia:job/setup
 ```
 
-`load` 创建唯一的 `command_poi` 触发计分板，并移除旧版本遗留的 `acovia_restore`。两个 `cycle/` 函数在加载时各执行一次；每个函数在开头清除自身调度并重新排期，因此重复执行 `load` 不会留下重复任务。`job/setup` 只在加载时创建九个职业队伍。
+`load` 创建唯一的 `command_poi` 触发计分板。两个 `cycle/` 函数在加载时各执行一次；每个函数在开头清除自身调度并重新排期，因此重复执行 `load` 不会留下重复任务。`job/setup` 只在加载时创建九个职业队伍。
 
 | 函数 | 间隔 | 职责 |
 | --- | --- | --- |
@@ -93,12 +92,11 @@ function acovia:job/setup
 acovia:tick_listener/trigger_command_poi
 ```
 
-条件为 `command_poi` 不在稳态区间 `1..2`。满足条件时调用 `acovia:hook/advancement/trigger_command_poi`。分发函数会撤回该进度、为没有分数的玩家补 `0`、重新启用触发计分板，然后按分值执行对应函数并 `return`：
+条件为 `command_poi` 不在稳态区间 `1..2`。满足条件时调用 `acovia:hook/advancement/trigger_command_poi`。分发函数会撤回该进度、启用触发计分板（没有分数时创建 `0`），然后按分值执行对应函数并 `return`：
 
 | 分值 | 处理 |
 | ---: | --- |
 | `0` | `poi_command/initialize_player` |
-| `-1` | `poi_command/migrate_legacy` |
 | `32` | `poi_command/restore_mainhand` |
 | `33` | `poi_command/restore_offhand` |
 | `34` | `poi_command/restore_inventory` |
@@ -107,9 +105,9 @@ acovia:tick_listener/trigger_command_poi
 | `96` | `poi_command/switch_to_acovia` |
 | `97` | `poi_command/switch_to_login` |
 
-每个处理器在开头调用 `poi_command/reserved_state`，把 `command_poi` 设回 `1`，再执行动作；分发函数在处理器返回后不再继续。未列出的分值由 `reserved_state` 兜底。
+每个处理器在开头调用 `poi_command/reserved_state`，按 `welcome_to_acovia` 把 `command_poi` 设回 `1`（已加入）或 `2`（访客），再执行动作；分发函数在处理器返回后不再继续。未列出的分值由 `reserved_state` 兜底。
 
-`command_poi` 是**事件队列**，不是通用状态存储。对话按钮通过 `trigger command_poi set <值>` 写入；函数内部通过 `scoreboard players set @s command_poi <值>` 直接写入。稳态只有 `1`（已加入）与 `2`（访客），其余分值都应在一次分发后回到 `1`。
+`command_poi` 是**事件队列**，不是通用状态存储。对话按钮通过 `trigger command_poi set <值>` 写入；函数内部通过 `scoreboard players set @s command_poi <值>` 直接写入。稳态只有 `1`（已加入）与 `2`（访客），其余分值都应在一次分发后回到 `1` 或 `2`。
 
 ## 准入模型
 
@@ -119,9 +117,9 @@ acovia:tick_listener/trigger_command_poi
 进入服务器
   └─ command_poi 未设置
        └─ initialize_player（0）
-            ▸ 冒险模式 + 解锁控制面板配方
+            ▸ 启用触发 + 解锁控制面板配方
             ▸ 有 welcome_to_acovia：生存模式 + command_poi=1
-            ▸ 无 welcome_to_acovia：command_poi=2
+            ▸ 无 welcome_to_acovia：冒险模式 + command_poi=2
 
 无 welcome_to_acovia
   └─ cycle/enforce_whitelist（每 20 tick）

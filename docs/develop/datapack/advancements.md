@@ -26,7 +26,7 @@
 
 `welcome_to_acovia` 的显示属性为：标题 `Welcome To Acovia!`，描述 `Join Acovia!`，图标 `nether_star`，背景 `block/redstone_block`。该进度没有可完成的原版条件，只作为成员标记存在。
 
-`tick_listener/trigger_command_poi` 是唯一的命令分发入口。条件为 `command_poi` 不在稳态区间 `1..2`；满足条件时调用分发函数，撤回自身、补 `0`、重新启用触发计分板，并按分值执行对应的 `poi_command/` 处理器，详见[内置函数](/develop/datapack/functions#command_poi-调度)。
+`tick_listener/trigger_command_poi` 是唯一的命令分发入口。条件为 `command_poi` 不在稳态区间 `1..2`；满足条件时调用分发函数，撤回自身、启用触发计分板（没有分数时创建 `0`），并按分值执行对应的 `poi_command/` 处理器，详见[内置函数](/develop/datapack/functions#command_poi-调度)。
 
 `tick_listener/beyond_border` 在玩家位置变化并满足判据时触发。奖励函数 `border_tip` 撤回该进度、显示 actionbar 提示并造成伤害；玩家仍停留在保护区外时，位置条件再次满足会重新触发。
 
