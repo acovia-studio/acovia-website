@@ -132,7 +132,7 @@ world/
 | `data/minecraft/game_rules.dat` | 游戏规则 | 规则恢复默认值 |
 | `data/minecraft/world_clocks.dat` | 世界时间与游戏天数 | 时间恢复为初始值 |
 | `data/minecraft/weather.dat` | 天气与雷雨计时 | 天气状态重置 |
-| `data/minecraft/scoreboard.dat` | 计分板、队伍与目标 | 日龄与 `time` 分数清零，新手保护期重新计算 |
+| `data/minecraft/scoreboard.dat` | 计分板、队伍与目标 | 职业队伍与 `command_poi` 触发分数丢失；玩家需重新选择职业，成员身份（进度）不受影响 |
 | `data/minecraft/scheduled_events.dat` | 已排期的函数调用 | 计时器需等待下一次 `load` 或重新进入后恢复 |
 | `data/minecraft/maps/` | 游戏内地图的内容与编号 | 地图物品保留，但地图内容丢失 |
 | `data/minecraft/command_storage.dat` | 数据包通过 `/data storage` 存储的数据 | 依赖存储的命令失效 |
@@ -211,7 +211,7 @@ world/
 ```
 
 - `range` 与 `simple` 的单位为区域索引，并非方块坐标。一个区域为 512×512 方块；区域 X 等于方块 X 除以 512 后向下取整。
-- `r.-1.-1.mca` 覆盖 -512 至 -1，`r.0.0.mca` 覆盖 0 至 511。示例规则 `-1,-1` 至 `0,0` 只覆盖中心 1024 格见方；当前主世界世界边界为 8182 格见方，覆盖整个主世界需 `-8,-8` 至 `7,7`。
+- `r.-1.-1.mca` 覆盖 -512 至 -1，`r.0.0.mca` 覆盖 0 至 511。当前主世界边界为 8182 格见方，覆盖区域索引 `-8,-8` 至 `7,7`；上例的 `-1,-1` 至 `0,0` 只覆盖中央 1024 格，使用前必须按实际边界调整。
 - `simple` 表示单个区域，适用于仅备份某一处建筑。
 - `file` 列出存档根目录下的文件或目录。
 

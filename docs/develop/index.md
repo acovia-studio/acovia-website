@@ -32,13 +32,15 @@
 
 | 层 | 章节 | 内容 |
 | --- | --- | --- |
-| 总览 | [数据包总览](/develop/datapack) | 分层、目录、加载与调度、`command_poi` 状态机、准入模型、边界模型 |
+| 总览 | [数据包总览](/develop/datapack) | 分层、目录、加载与调度、准入模型、命令协议 |
 | 定义 | [物品与配方](/develop/datapack/items) | 自定义物品、组件、配方、礼包、权限令牌 |
 | 定义 | [附魔](/develop/datapack/enchantments) | 数据驱动附魔、效果、成本、商店 |
-| 定义 | [多维度](/develop/datapack/dimensions) | 维度定义、边界与保护、传送、生命周期 |
+| 定义 | [多维度](/develop/datapack/dimensions) | 维度定义、边界与保护、生命周期 |
 | 定义 | [世界生成](/develop/datapack/worldgen) | 生物群系、地物、放置规则 |
-| 触发 | [进度与判据](/develop/datapack/advancements) | 成员身份、事件触发器、判据、复位 |
-| 行为 | [内置函数](/develop/datapack/functions) | 加载、周期任务、玩家生命周期、控制面板、职业、传送、对话、边界、商店、发放 |
+| 定义 | [控制面板](/develop/datapack/control-panel) | 面板物品、使用循环、重新武装、菜单 |
+| 触发 | [进度与判据](/develop/datapack/advancements) | 成员身份、物品钩子、tick 监听、判据、复位 |
+| 行为 | [内置函数](/develop/datapack/functions) | 加载、周期任务、事件钩子、商店、发放、传送 |
+| 行为 | [职业与菜单](/develop/datapack/jobs) | 队伍、`command_poi` 协议、对话框、初始化 |
 
 ## 运维文档
 

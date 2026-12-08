@@ -50,6 +50,14 @@
         {
           "text": "内置函数",
           "link": "/develop/datapack/functions"
+        },
+        {
+          "text": "控制面板",
+          "link": "/develop/datapack/control-panel"
+        },
+        {
+          "text": "职业与菜单",
+          "link": "/develop/datapack/jobs"
         }
       ]
     },
