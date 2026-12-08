@@ -6,11 +6,11 @@
 
 | 标识符 | 用途 | 类型 | 生成器 | 边界 |
 | --- | --- | --- | --- | --- |
-| `minecraft:overworld` | 建造 | 原版 | 原版 | 8182 格 |
+| `minecraft:overworld` | 建造 | 原版 | 原版 | 8182 格（越界伤害） |
 | `acovia:resola` | 采集 | `minecraft:overworld` | 主世界噪声 | 无 |
 | `acovia:niravos` | 流放 | `acovia:niravos` | 固定古森林 | 无 |
 
-主世界世界边界以 `(0, 0)` 为中心，边长 8182 格。可安全活动的区域由判据另行限制，见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
+主世界边界以 `(0, 0)` 为中心，边长 8182 格；其中 `[-512, 512]` 为受保护范围，越界行为见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
 
 ### acovia:resola
 
@@ -24,13 +24,13 @@
     "settings": "minecraft:overworld",
     "biome_source": {
       "type": "minecraft:multi_noise",
-      "preset": "minecraft:overworld"
+      "preset": "overworld"
     }
   }
 }
 ```
 
-该维度没有保护规则，挖掘、爆破与红石装置均在此进行。数据包只定义维度本身，不提供入口或自动传送；进入方式由服务端入口（例如主城告示牌）或管理员命令负责。从主世界越界不会自动进入该维度。
+该维度没有保护规则，挖掘、爆破与红石装置均在此进行。数据包不自动把越界玩家送入该维度；主世界越界只触发伤害。进入资源维度由主城设施或管理命令完成。
 
 ### acovia:niravos
 
@@ -76,31 +76,24 @@
 
 ## 边界与保护
 
-`acovia:load` 每次加载时重设主世界世界边界：
+`acovia:load` 每次加载时重设主世界边界：
 
 ```mcfunction
 execute in minecraft:overworld run worldborder center 0.0 0.0
 execute in minecraft:overworld run worldborder set 8182
 ```
 
-世界边界为边长 8182 格，范围为 -4091 至 4091。数据包不使用世界边界表示可活动区域，而由 `predicate/is_beyond_border` 定义两块保护区：
+边界本身为边长 8182 格，覆盖 -4091 至 4091。真正的保护范围由判据 `acovia:is_beyond_border` 决定，越界不会传送：
 
-1. 中心保护区：`x ∈ [-512, 512]` 且 `z ∈ [-512, 512]`。
-2. 东部矩形保护区：`x ∈ [4096, 6144]` 且 `z ∈ [-1024, 1024]`。
+| 区域 | 坐标 | 行为 |
+| --- | --- | --- |
+| 中央允许区 | `x,z ∈ [-512, 512]` | 正常游玩 |
+| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 同样允许，不受边界伤害 |
+| 其他主世界区域 | 上述两区之外 | 触发 `tick_listener/beyond_border` |
 
-当前边界为 8182 格，东部保护区整体落在边界之外，实际不可达；只有中心保护区处于边界内。若需要启用东部保护区，应先把世界边界恢复到至少 12288 格。
+`beyond_border` 使用 `minecraft:location` 触发器，奖励函数 `hook/advancement/border_tip` 撤回进度、显示 actionbar，并以 `execute as @s at @s` 调用 `hook/border_damage`。每次触发造成 2 点魔法伤害并生成粒子。玩家移动到新的方块位置时才会再次触发，因此站在原地不会连续掉血，移动时会持续受伤。
 
-判据要求执行者位于 `minecraft:overworld`，且不落在上述任一区域内。满足判据时，`tick_listener/beyond_border` 触发 `hook/advancement/border_tip`：
-
-```mcfunction
-advancement revoke @s only acovia:tick_listener/beyond_border
-title @s actionbar {text:"You have exceeded the data-protected region!", color:"#ff8f00"}
-execute as @s at @s run function acovia:hook/border_damage
-```
-
-`hook/border_damage` 对玩家造成 2 点魔法伤害，并生成尘埃粒子。触发器在奖励函数中撤回；玩家仍停留在保护区外时，位置条件再次满足会重新触发。`cycle/reset_triggers` 每 1200 tick 另行撤回 `beyond_border`，作为兜底。
-
-数据包不提供越界传送。越界玩家必须自行返回保护区，或由服务端入口与管理员命令处理；旧版“越界送入 `acovia:resola`”的逻辑已移除。
+东侧保留区是判据中显式豁免的独立范围，数据包不解释其用途；修改前必须确认该区域对应的建筑或测试需求。
 
 世界边界按维度存储。主世界边界由加载函数重设；其他维度不设边界。若需为某维度设置边界，应在其维度数据中写入，或在函数中按维度执行 `worldborder`。
 

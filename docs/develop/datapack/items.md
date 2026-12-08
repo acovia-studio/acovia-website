@@ -7,8 +7,9 @@
 | 层 | 位置 | 职责 |
 | --- | --- | --- |
 | 定义层 | `recipe/` | 规定基础物品、外观、组件与合成方式 |
+| 定义层 | `loot_table/`、`item_modifier/` | 定义发放内容与物品改写规则 |
 | 触发层 | `advancement/item_hook/` | 以 `custom_data` 识别物品的使用事件 |
-| 行为层 | `function/hook/` | 执行传送、加入与流放等效果 |
+| 行为层 | `function/hook/advancement/` | 执行传送、加入与菜单打开等效果 |
 
 物品定义遵循以下规则：
 
@@ -17,7 +18,7 @@
 3. `item_name`、`item_model`、颜色与音效可以修改；`custom_data` 键是兼容性接口，修改它会使已有物品失去行为。
 4. 需要区分实例的物品应使用独立键，不得复用其他物品的键。
 
-源文件中的组件名可能带 `minecraft:` 前缀，也可能省略；本页示例为便于阅读可能省略前缀，以源文件为准。
+源文件中的组件名可能带 `minecraft:` 前缀，也可能省略；本页示例按原文件引用。
 
 ## 物品一览
 
@@ -26,10 +27,10 @@
 | Eroven | `acovia:eroven` | 无序合成：任意花朵 + 钻石 | `item_hook/use_eroven` | 致命伤害时免死并送回主城 |
 | Rewind Scroll | `acovia:rewind_scroll` | 无序合成：纸 + 末影珍珠 | `item_hook/use_rewind_scroll` | 使用 2 秒后送回主城 |
 | Invitation | `acovia:invitation` | `acovia:get/invitation` | `item_hook/use_invitation` | 使用 1 秒后正式加入 |
-| Control Panel | `acovia:control_panel` | 有序合成：4 铁锭 + 1 钻石 | `item_hook/use_control_panel` | 右键打开职业/服务器菜单，并恢复到原手 |
-| Magic Rod | — | 有序合成：钻石、木棍、青金石 | — | Control_AI 的载体 |
-| Make Way Rod | — | 有序合成：下界之星、命令方块 | — | 自带 Makeway，对土径铺路 |
+| Magic Rod | — | 有序合成：6 钻石 + 木棍 + 2 青金石 | — | Control_AI 的载体 |
+| Make Way Rod | — | 有序合成：下界之星 + 2 命令方块 | — | 自带 Makeway，对土径铺路 |
 | The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | Imprison 的载体，设计为权限令牌 |
+| Control Panel | `acovia:control_panel` | 有序合成：4 铁锭 + 钻石 | `item_hook/use_control_panel` | 打开菜单：职业与跨服传送 |
 
 ## Eroven
 
@@ -84,7 +85,7 @@ Eroven 以不死图腾为基础物品，用于在致命伤害后保留玩家生�
 | 抗性提升 | 1.5 秒（30 tick） | X |
 | 生命恢复 | 1.5 秒（30 tick） | X |
 
-`hook/advancement/respawn` 依次执行：撤回 `item_hook/use_eroven`；向全服发送一条以玩家选择器开头的英文公告；生成末地烛粒子；施加 1 秒失明；在主世界以 `spreadplayers 172.5 66.5 1 1 false @s` 将玩家送往主城广场。
+`respawn` 依次执行：撤回 `item_hook/use_eroven`；向全服发送一条以玩家选择器开头的英文公告；生成末地烛粒子；施加 1 秒失明；在主世界以 `spreadplayers 172.5 66.5 1 1 false @s` 将玩家送往主城广场。
 
 ## Rewind Scroll
 
@@ -108,7 +109,7 @@ Rewind Scroll 以附魔书为基础物品，用于在消耗后返回主城。
       "has_consume_particles": false,
       "sound": { "sound_id": "" },
       "on_consume_effects": [
-        { "type": "play_sound", "sound": { "sound_id": "item.totem.use" } }
+        { "type": "play_sound", "sound": "minecraft:item.totem.use" }
       ]
     },
     "custom_data": { "acovia:rewind_scroll": true }
@@ -135,7 +136,7 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
   "id": "minecraft:enchanted_book",
   "components": {
     "item_name": { "text": "Invitation", "color": "aqua" },
-    "item_model": "nether_star",
+    "item_model": "minecraft:nether_star",
     "enchantment_glint_override": true,
     "max_stack_size": 1,
     "consumable": {
@@ -144,7 +145,7 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
       "has_consume_particles": false,
       "sound": { "sound_id": "" },
       "on_consume_effects": [
-        { "type": "play_sound", "sound": { "sound_id": "item.book.page_turn" } }
+        { "type": "play_sound", "sound": "minecraft:item.book.page_turn" }
       ]
     },
     "custom_data": { "acovia:invitation": true }
@@ -154,7 +155,7 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
 
 ### 行为
 
-消耗动作耗时 1 秒。进度 `item_hook/use_invitation`（`minecraft:consume_item`）只匹配 `custom_data` 中的 `acovia:invitation`，不限制基础物品。奖励函数 `hook/advancement/join_acovia` 撤回 `item_hook/use_invitation`，授予 `welcome_to_acovia`；该进度的奖励函数 `hook/new_player_gift` 负责切换生存模式并发放新手礼包。
+消耗动作耗时 1 秒。进度 `item_hook/use_invitation`（`minecraft:consume_item`）只匹配 `custom_data` 中的 `acovia:invitation`，不限制基础物品。奖励函数 `hook/advancement/join_acovia` 撤回进度、授予 `welcome_to_acovia`，并把 `command_poi` 设为 1；`welcome_to_acovia` 的奖励函数 `hook/new_player_gift` 负责切换生存模式、解锁面板配方并发放新手礼包。
 
 ## Magic Rod
 
@@ -170,16 +171,16 @@ CBC
 AAA
 ```
 
-`A` 为钻石，`B` 为木棍，`C` 为青金石。结果物品的关键组件如下（节选）：
+`A` 为钻石，`B` 为木棍，`C` 为青金石。共消耗 6 钻石、1 木棍与 2 青金石。结果物品的关键组件如下（节选）：
 
 ```json
 {
   "id": "minecraft:golden_spear",
   "components": {
     "item_name": { "text": "Magic Rod", "color": "light_purple" },
-    "item_model": "stick",
+    "item_model": "minecraft:stick",
     "minecraft:minimum_attack_charge": 1,
-    "minecraft:piercing_weapon": { "sound": "entity.ender_dragon.shoot" },
+    "minecraft:piercing_weapon": { "sound": "minecraft:entity.ender_dragon.shoot" },
     "minecraft:max_stack_size": 1,
     "attribute_modifiers": [
       {
@@ -277,75 +278,15 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 
 ## Control Panel
 
-Control Panel 以 `minecraft:nether_star` 为基础物品，是玩家打开职业与服务器菜单的入口。
+Control Panel 是打开菜单的物品，配方为 4 铁锭 + 1 钻石。使用后打开 `acovia:menu`，并通过 `use_remainder` 与 `inventory_changed` 触发重新武装，保证单个面板可以反复使用。
 
-### 定义
-
-配方为有序合成：
-
-```text
-" I "
-"IDI"
-" I "
-```
-
-`I` 为铁锭，`D` 为钻石。结果物品的关键组件如下（节选）：
-
-```json
-{
-  "id": "minecraft:nether_star",
-  "components": {
-    "item_name": { "text": "Control Panel", "color": "gold", "bold": true },
-    "lore": [
-      { "text": "Right-click to open the control panel", "color": "gray", "italic": false },
-      { "text": "Jobs · Server transfer", "color": "dark_gray", "italic": false }
-    ],
-    "rarity": "rare",
-    "max_stack_size": 1,
-    "enchantment_glint_override": true,
-    "consumable": {
-      "animation": "none",
-      "sound": "minecraft:item.book.page_turn",
-      "has_consume_particles": false,
-      "consume_seconds": 0
-    },
-    "custom_data": { "acovia:control_panel": true }
-  }
-}
-```
-
-同一组组件同时用于 `recipe/control_panel.json`、`loot_table/item/control_panel.json` 与新手礼包的槽位 26。`acovia:item/give_control_panel` 从战利品表发放一个控制面板。
-
-### 行为
-
-右键触发 `item_hook/use_control_panel`（`minecraft:consume_item`），奖励函数 `hook/advancement/use_control_panel`：
-
-1. 撤回 `item_hook/use_control_panel`。
-2. 读取 `predicate/has_control_panel_mainhand` 与 `has_control_panel_offhand`：
-   - 主手匹配：`command_poi=32`
-   - 主手不匹配、副手匹配：`command_poi=33`
-   - 两者都不匹配：`command_poi=34`
-3. 直接执行 `dialog show @s acovia:menu`。
-
-下一次 tick 的 `command_poi` 分发调用 `poi_command/restore_mainhand`、`restore_offhand` 或 `restore_inventory`。处理器先执行 `reserved_state` 回到 `1` 或 `2`，再按手位恢复：
-
-```mcfunction
-loot replace entity @s weapon.mainhand loot acovia:item/control_panel
-loot replace entity @s weapon.offhand loot acovia:item/control_panel
-loot give @s loot acovia:item/control_panel
-```
-
-`consumable.consume_seconds` 为 0，消耗在包处理阶段完成；分发在包处理之后执行，因此恢复不会被随后的消耗吞掉。实现不使用 `acovia_restore`、tag、宏函数或每 tick 轮询。
-
-::: note
-普通玩家通过配方或新手礼包获得控制面板；管理员可以用 `/function acovia:item/give_control_panel` 直接发放。控制面板的 `custom_data` 是兼容性接口，改名或改材质时不要修改它。
-:::
+物品组件、使用循环、菜单与维护约束见[控制面板](/develop/datapack/control-panel)。
 
 ## 新手礼包
 
-`Acovia Starter Kit` 不是可合成物品，而是 `welcome_to_acovia` 的奖励产物。`hook/new_player_gift` 在授予进度时先将玩家设为生存模式，再发放一个黄色潜影盒，其 `item_name` 为 `Acovia Starter Kit`，颜色为 `#ff8f00`。
+`Acovia Starter Kit` 不是可合成物品，而是 `welcome_to_acovia` 的奖励产物。`hook/new_player_gift` 在授予进度时先将玩家设为生存模式、解锁面板配方，再发放一个黄色潜影盒，其 `item_name` 为 `Acovia Starter Kit`，颜色为 `#ff8f00`。
 
-礼包使用潜影盒的全部 27 个槽位；烟花放在潜影盒内，不单独发放到玩家背包。内容按槽位规定如下：
+礼包使用潜影盒 27 个槽位，内容按槽位规定如下：
 
 | 槽位 | 内容 |
 | --- | --- |
@@ -353,7 +294,7 @@ loot give @s loot acovia:item/control_panel
 | 1 | 绿宝石 ×64 |
 | 2 | 铁锭 ×64 |
 | 3 | 云杉原木 ×64 |
-| 4 | 烟花 ×64（`flight_duration` 为 1） |
+| 4 | 烟花火箭 ×64（flight_duration 1，无爆炸） |
 | 5 | 面包 ×64 |
 | 6 | 煤炭 ×32 |
 | 7 | 火把 ×64 |
@@ -370,7 +311,7 @@ loot give @s loot acovia:item/control_panel
 | 18 | 钻石头盔；耐久 III、经验修补 I |
 | 19 | 钻石胸甲；耐久 III、经验修补 I |
 | 20 | 钻石护腿；耐久 III、经验修补 I |
-| 21 | 钻石靴；耐久 III、经验修补 I |
+| 21 | 钻石靴子；耐久 III、经验修补 I |
 | 22 | 工作台 |
 | 23 | 熔炉 |
 | 24 | 白色床 |
@@ -407,9 +348,9 @@ loot give @s loot acovia:item/control_panel
 | 绿宝石 ×48 + 钻石 ×1 | Control_AI 附魔书 | 12 | 256 |
 | 绿宝石 ×48 + 钻石 ×1 | Makeway 附魔书 | 12 | 256 |
 | 绿宝石 ×48 + 钻石 ×1 | Explode 附魔书 | 12 | 256 |
-| 绿宝石 ×64 + 钻石 ×1 | Destory 附魔书 | 16 | 0（仅展示） |
+| 绿宝石 ×64 + 钻石 ×1 | Destory 附魔书 | 16 | 256 |
 
-交易上限为 `maxUses`。`maxUses` 为 0 的交易只能查看，不能成交。
+交易上限为 `maxUses`。`Destory` 当前为 256，可正常成交；修改价格、数量或上限时，必须同时更新 `set/magic_book_store`、[内置函数](/develop/datapack/functions)与[附魔](/develop/datapack/enchantments)。
 
 ## 权限令牌
 
@@ -433,7 +374,7 @@ loot give @s loot acovia:item/control_panel
 
 1. 在 `recipe/` 中定义配方，确定基础物品、组件与合成方式；行为物品必须写入稳定的 `custom_data` 键。
 2. 在 `advancement/item_hook/` 中定义触发器，匹配该 `custom_data`，奖励函数指向新的行为函数。
-3. 在 `function/hook/` 中实现行为，并在函数开头撤回对应进度，保证行为可重复触发。
+3. 在 `function/hook/advancement/` 中实现行为，并在函数开头撤回对应进度，保证行为可重复触发。
 4. 若物品需要权限或特殊判定，在 `predicate/` 中定义判据，并使判据与配方组件逐字段一致。
 5. 若物品通过商店发放，在对应的村民交易函数中添加条目，并声明 `maxUses`。
 6. 在测试存档中验证合成、使用、死亡、重进与跨维度行为。

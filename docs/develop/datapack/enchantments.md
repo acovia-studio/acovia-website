@@ -26,7 +26,7 @@
 | 标识符 | 名称 | 适用物品 | 效果 | 商店 |
 | --- | --- | --- | --- | --- |
 | `acovia:control_ai` | Control_AI | 金矛（Magic Rod） | 开关 16 格内最近实体（不含玩家）的 AI，并使其面向玩家 | 48 绿宝石 + 1 钻石，12 本 |
-| `acovia:destroy` | Destory | 弓 | 命中后召唤威力 128 的 TNT；弓损坏 | 64 绿宝石 + 1 钻石，仅展示 |
+| `acovia:destroy` | Destory | 弓 | 命中后召唤威力 128 的 TNT；弓损坏 | 64 绿宝石 + 1 钻石，16 本 |
 | `acovia:explode` | Explode | 弓 | 半径 4 格的爆炸 | 48 绿宝石 + 1 钻石，12 本 |
 | `acovia:lightning` | Lightning | 弓 | 落点 3 格内最近的实体受到雷击 | 32 绿宝石 + 1 钻石，8 本 |
 | `acovia:make_way` | Makeway | 金铲（Make Way Rod） | 将土径替换为石质路面 | 48 绿宝石 + 1 钻石，12 本 |
@@ -163,7 +163,7 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 | Control_AI | 48 绿宝石 + 1 钻石 | 12 本 | 256 |
 | Makeway | 48 绿宝石 + 1 钻石 | 12 本 | 256 |
 | Explode | 48 绿宝石 + 1 钻石 | 12 本 | 256 |
-| Destory | 64 绿宝石 + 1 钻石 | 16 本 | 0（仅展示） |
+| Destory | 64 绿宝石 + 1 钻石 | 16 本 | 256 |
 
 自定义附魔书直接出售，不再要求魔导书作为底物。修改价格、数量或 `maxUses` 时，必须同时更新 `magic_book_store`、[内置函数](/develop/datapack/functions)与本页。
 
