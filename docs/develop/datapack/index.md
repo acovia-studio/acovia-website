@@ -44,7 +44,7 @@ acovia-core/
         get/                   发放物品与坐骑
         set/                   商店交易写入
         transfer/              跨服传送
-        iterator/              批量区域操作（未启用，仅生产环境）
+        iterator/              批量区域操作（未启用，仅测试环境）
       item_modifier/           面板重新武装
       loot_table/item/         面板与新手礼包
       predicate/               条件判据
