@@ -202,7 +202,7 @@ loot give @s loot acovia:item/starter_kit
 如需使用，请自行取消注释。
 
 ::: warning
-迭代器仅可在生产环境中使用。启用前必须重新验证分块体量、forceload 配额与 `max_block_modifications`；单次处理的范围不得使服务端单 tick 超时。
+迭代器仅可在测试环境中使用，不得在生产环境运行。启用前必须重新验证分块体量、forceload 配额与 `max_block_modifications`；单次处理的范围不得使服务端单 tick 超时。
 :::
 
 ## 调用约定
