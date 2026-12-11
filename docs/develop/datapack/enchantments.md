@@ -46,7 +46,7 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体是箭时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者的爆炸，然后调用 `clear_self` 移除箭。
+- `minecraft:hit_block`：当触发实体属于 `#minecraft:arrows` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者的爆炸，然后调用 `clear_self` 移除箭。
 - `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false` 的爆炸；不调用函数。
 
 `block_interaction` 为 `none`，爆炸不破坏方块；`create_fire` 为 `false`，不会引燃周围方块。
@@ -66,7 +66,7 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体是箭时，在箭的位置召唤 `minecraft:lightning_bolt`，然后调用 `clear_self` 移除箭。
+- `minecraft:hit_block`：当触发实体属于 `#minecraft:arrows` 时，在箭的位置召唤 `minecraft:lightning_bolt`，然后调用 `clear_self` 移除箭。
 - `minecraft:post_attack`：当伤害来源不是直接攻击时，在受击者位置召唤 `minecraft:lightning_bolt`；不调用函数。
 
 ## Makeway
