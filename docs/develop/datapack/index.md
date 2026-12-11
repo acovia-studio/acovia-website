@@ -1,6 +1,6 @@
 # 数据包总览
 
-`acovia-core` 是 Acovia 服务器使用的数据包，命名空间为 `acovia`。本页规定数据包的分层结构、加载顺序、调度模型、准入模型与命令触发协议；各层的具体定义由后续章节规定。
+`acovia-core` 是 Acovia 服务器使用的数据包，命名空间为 `acovia`。本文档以 `acovia-core@5237947` 为基线（2026-12-11 核对），具体数值以该提交的源码为准。本页说明数据包的分层结构、加载顺序、调度模型、准入模型与命令触发协议；各层的具体定义见后续章节。
 
 ## 分层
 
@@ -44,7 +44,7 @@ acovia-core/
         get/                   发放物品与坐骑
         set/                   商店交易写入
         transfer/              跨服传送
-        iterator/              批量区域操作（未启用，仅测试环境）
+        iterator/              批量区域操作（文件以 .disable 停用，仅测试环境）
       item_modifier/           面板重新武装
       loot_table/item/         面板与新手礼包
       predicate/               条件判据
@@ -56,7 +56,7 @@ acovia-core/
         enchantment/curse.json  诅咒附魔标签
 ```
 
-`worldgen/feature/` 是历史遗留的重复定义，当前不生效。实际生效的是 `configured_feature/` 与 `placed_feature/`，见[世界生成](/develop/datapack/worldgen)。
+`worldgen/feature/` 是历史遗留的重复定义，不参与加载。实际生效的是 `configured_feature/` 与 `placed_feature/`；清理前先确认没有脚本引用，见[世界生成](/develop/datapack/worldgen)。
 
 ## 加载与调度
 
@@ -114,10 +114,10 @@ function acovia:item/arm_control_panel
 
 规则如下：
 
-1. 未持有 `welcome_to_acovia` 的玩家必须处于冒险模式，并由 actionbar 持续提示其未加入。
+1. 未持有 `welcome_to_acovia` 的玩家会被维持在冒险模式，并由 actionbar 持续提示其未加入。
 2. `welcome_to_acovia` 只能由 `hook/advancement/join_acovia` 或管理命令授予，正常运行时不撤回。
 3. 邀请函由 `acovia:get/invitation` 发放，物品定义见[物品与配方](/develop/datapack/items)。
-4. 状态切换的最坏延迟为 20 tick，即一次 `cycle/20t` 的间隔。
+4. 访客模式的复查间隔为 20 tick；正式加入由邀请函奖励函数立即切换生存模式，不受该间隔影响。
 
 ::: note
 准入是数据包内的软限制，只影响游戏模式与提示。服务端 `whitelist.json`、正版验证与权限组由服务端管理，必须与数据包分别维护。
@@ -125,17 +125,18 @@ function acovia:item/arm_control_panel
 
 ## 命令触发协议
 
-`command_poi` 是数据包与对话框之间的唯一通道。对话框按钮执行 `trigger command_poi set <code>`，tick 监听进度在分数不在 1–2 之间时触发分发：
+`command_poi` 是需要执行命令的对话框按钮与数据包之间的唯一通道。Jobs、Switch Server 等导航按钮使用 `show_dialog`，不经过它；需要执行命令的按钮执行 `trigger command_poi set <code>`，tick 监听进度在分数不在 1–2 之间时触发分发：
 
 | 分数 | 含义 |
 | --- | --- |
+| 0 | 显式初始化 |
 | 1 | 成员空闲（保留值） |
 | 2 | 访客空闲（保留值） |
 | 64–72 | 选择职业 |
 | 73 | 离开职业 |
 | 96 / 97 | 切换到 Kasomi / 登录服 |
 
-分发完成后，`poi_command/reserved_state` 把分数复位为 1 或 2，避免监听器重复触发。完整编码与流程见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
+进入具体处理函数后，先由 `poi_command/reserved_state` 把分数复位为 1 或 2；未匹配任何编码时，分发末尾也会复位，避免监听器重复触发。完整编码与流程见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
 
 ## 标识符与版本
 
