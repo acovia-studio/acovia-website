@@ -311,9 +311,9 @@ Control Panel 是打开菜单的物品，配方为 4 铁锭 + 1 钻石。使用�
 | 纸 ×16 | 绿宝石 ×1 | 1 | 256 |
 | 绿宝石 ×12 | 耐久 III 附魔书 | 1 | 256 |
 | 绿宝石 ×16 | 经验修补附魔书 | 1 | 256 |
-| 绿宝石 ×32 + 钻石 ×1 | Lightning 附魔书 | 8 | 256 |
-| 绿宝石 ×48 + 钻石 ×1 | Makeway 附魔书 | 12 | 256 |
-| 绿宝石 ×48 + 钻石 ×1 | Explode 附魔书 | 12 | 256 |
+| 绿宝石 ×4 + 钻石 ×1 | Lightning 附魔书 | 1 | 256 |
+| 绿宝石 ×4 + 钻石 ×1 | Makeway 附魔书 | 1 | 256 |
+| 绿宝石 ×4 + 钻石 ×1 | Explode 附魔书 | 1 | 256 |
 
 交易上限为 `maxUses`。修改价格、数量或上限时，必须同时更新 `set/magic_book_store`、[内置函数](/develop/datapack/functions)、[附魔](/develop/datapack/enchantments)与[服务器玩法](/server/gameplay)。
 

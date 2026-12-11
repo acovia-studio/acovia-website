@@ -25,11 +25,11 @@
 
 | 标识符 | 名称 | 适用物品 | 效果 | 商店 |
 | --- | --- | --- | --- | --- |
-| `acovia:explode` | Explode | 弓 | 半径 4 格的爆炸 | 48 绿宝石 + 1 钻石，12 本 |
-| `acovia:lightning` | Lightning | 弓 | 落点 3 格内最近的实体受到雷击 | 32 绿宝石 + 1 钻石，8 本 |
-| `acovia:make_way` | Makeway | 铲子 | 将土径替换为石质路面；与效率、时运、精准采集互斥 | 48 绿宝石 + 1 钻石，12 本 |
+| `acovia:explode` | Explode | 弓 | 半径 4 格的爆炸 | 4 绿宝石 + 1 钻石，1 本 |
+| `acovia:lightning` | Lightning | 弓 | 落点 3 格内最近的实体受到雷击 | 4 绿宝石 + 1 钻石，1 本 |
+| `acovia:make_way` | Makeway | 铲子 | 将土径替换为石质路面；与效率、时运、精准采集互斥 | 4 绿宝石 + 1 钻石，1 本 |
 
-商店价格由 `function/set/magic_book_store` 写入，单次交易交付多本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
+商店价格由 `function/set/magic_book_store` 写入，每次交易交付 1 本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
 
 ## Explode
 
@@ -100,9 +100,9 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 
 | 附魔书 | 支付 | 单次交付 | 交易上限 |
 | --- | --- | --- | --- |
-| Lightning | 32 绿宝石 + 1 钻石 | 8 本 | 256 |
-| Makeway | 48 绿宝石 + 1 钻石 | 12 本 | 256 |
-| Explode | 48 绿宝石 + 1 钻石 | 12 本 | 256 |
+| Lightning | 4 绿宝石 + 1 钻石 | 1 本 | 256 |
+| Makeway | 4 绿宝石 + 1 钻石 | 1 本 | 256 |
+| Explode | 4 绿宝石 + 1 钻石 | 1 本 | 256 |
 
 自定义附魔书直接出售，不再要求魔导书作为底物。修改价格、数量或 `maxUses` 时，必须同时更新 `magic_book_store`、[内置函数](/develop/datapack/functions)、[物品与配方](/develop/datapack/items)与[服务器玩法](/server/gameplay)。
 
