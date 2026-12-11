@@ -46,10 +46,10 @@
 
 效果全部由原版 `minecraft:explode` 组件执行，不使用 `run_function`：
 
-- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `true`、归属使用者的爆炸。
-- `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `true` 的爆炸。
+- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者的爆炸。
+- `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false` 的爆炸。
 
-`block_interaction` 为 `none`，爆炸不破坏方块；`create_fire` 为 `true`，会引燃周围的可燃方块。
+`block_interaction` 为 `none`，爆炸不破坏方块；`create_fire` 为 `false`，不会引燃周围方块。
 
 ## Lightning
 

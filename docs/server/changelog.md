@@ -11,7 +11,7 @@
 - 移除 Control_AI、Destory、Imprison 三种自定义附魔。
 - 附魔商店下架 Control_AI 与 Destory 附魔书。
 - 移除 Magic Rod 配方。
-- Explode 附魔改为原版爆炸组件执行；爆炸不破坏方块，保留引燃效果。
+- Explode 附魔改为原版爆炸组件执行；爆炸不破坏方块，不引燃。
 
 ## 2026.12.06
 
