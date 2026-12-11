@@ -16,13 +16,13 @@
 | 类型 | 例子 | 识别依据 |
 | --- | --- | --- |
 | `custom_data` 身份型 | Eroven、Rewind Scroll、Control Panel、The Book Of Niravos | `custom_data` 稳定键 |
-| 组件身份型 | Magic Rod、Make Way Rod | 基础物品 + 附魔或属性；没有 `custom_data` |
+| 组件身份型 | Make Way Rod | 基础物品 + 附魔或属性；没有 `custom_data` |
 | 发放型 | Invitation | 由 `get/invitation` 发放，没有配方；同时带 `acovia:invitation` 键 |
 
 规则如下：
 
 1. 需要进度钩子识别使用事件的物品，身份由 `custom_data` 键确定，不得依赖 `item_name` 或 `item_model`。
-2. 纯组件物品（Magic Rod、Make Way Rod）没有 `custom_data`，靠基础物品、附魔或属性识别；改基础物品或附魔会直接改变行为。
+2. 纯组件物品（Make Way Rod）没有 `custom_data`，靠基础物品、附魔或属性识别；改基础物品或附魔会直接改变行为。
 3. 配方或发放函数写入的 `custom_data` 键必须与进度 `conditions` 中匹配的键完全一致。
 4. `item_name`、`item_model`、颜色与音效可以修改；`custom_data` 键是兼容性接口，修改它会使已有物品失去行为。
 5. 需要区分实例的物品应使用独立键，不得复用其他物品的键。
@@ -38,9 +38,8 @@
 | Eroven | `acovia:eroven` | 无序合成：任意花朵 + 钻石 | `item_hook/use_eroven` | 致命伤害时免死并送回主城 |
 | Rewind Scroll | `acovia:rewind_scroll` | 无序合成：纸 + 末影珍珠 | `item_hook/use_rewind_scroll` | 使用 2 秒后送回主城 |
 | Invitation | `acovia:invitation` | `acovia:get/invitation` | `item_hook/use_invitation` | 使用 1 秒后正式加入 |
-| Magic Rod | — | 有序合成：6 钻石 + 木棍 + 2 青金石 | — | Control_AI 的载体 |
 | Make Way Rod | — | 有序合成：下界之星 + 2 命令方块 | — | 自带 Makeway，对土径铺路 |
-| The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | Imprison 的载体，设计为权限令牌 |
+| The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | 设计为权限令牌；书页 ETERNITY 可执行囚禁 |
 | Control Panel | `acovia:control_panel` | 有序合成：4 铁锭 + 钻石 | `item_hook/use_control_panel` | 打开菜单：职业与跨服传送 |
 
 ## Eroven
@@ -168,50 +167,9 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
 
 消耗动作耗时 1 秒。进度 `item_hook/use_invitation`（`minecraft:consume_item`）只匹配 `custom_data` 中的 `acovia:invitation`，不限制基础物品。奖励函数 `hook/advancement/join_acovia` 撤回进度、授予 `welcome_to_acovia`，并把 `command_poi` 设为 1；`welcome_to_acovia` 的奖励函数 `hook/new_player_gift` 负责切换生存模式、解锁面板配方并发放新手礼包。
 
-## Magic Rod
-
-Magic Rod 以金矛为基础物品，是 `acovia:control_ai` 的正常获取载体。
-
-### 定义
-
-配方为有序合成：
-
-```text
-AAA
-CBC
-AAA
-```
-
-`A` 为钻石，`B` 为木棍，`C` 为青金石。共消耗 6 钻石、1 木棍与 2 青金石。结果物品的关键组件如下（节选）：
-
-```json
-{
-  "id": "minecraft:golden_spear",
-  "components": {
-    "item_name": { "text": "Magic Rod", "color": "light_purple" },
-    "item_model": "minecraft:stick",
-    "minecraft:minimum_attack_charge": 1,
-    "minecraft:piercing_weapon": { "sound": "minecraft:entity.ender_dragon.shoot" },
-    "minecraft:max_stack_size": 1,
-    "attribute_modifiers": [
-      {
-        "type": "minecraft:attack_speed",
-        "id": "minecraft:base_attack_speed",
-        "operation": "add_value",
-        "amount": -3.2
-      }
-    ]
-  }
-}
-```
-
-### 行为
-
-Magic Rod 本身不含使用逻辑，配方也不写入 `acovia:control_ai`。正常路径是在附魔商店购买 Control_AI 附魔书，再用铁砧附到 Magic Rod 上。该附魔的 `attributes` 效果以 `add_multiplied_base` 将攻击伤害减少 100%，命中时由 `post_piercing_attack` 调用 `hook/enchantment/toggle_mob_ai`。附魔定义见[附魔](/develop/datapack/enchantments)。
-
 ## Make Way Rod
 
-Make Way Rod 以金铲为基础物品，自带 `acovia:make_way` 附魔，用于将土径替换为石质路面。
+Make Way Rod 以金铲为基础物品，自带 `acovia:make_way` 附魔，用于将土径替换为石质路面。该附魔也可附在任意可附魔铲子上；与效率、时运、精准采集互斥。
 
 ### 定义
 
@@ -252,7 +210,7 @@ Make Way Rod 以金铲为基础物品，自带 `acovia:make_way` 附魔，用于
 
 ## The Book Of Niravos
 
-The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔，设计为权限令牌。当前配方生成的书因标题大小写不一致而无法通过判定，见[权限令牌](#权限令牌)。
+The Book Of Niravos 以成书为基础物品，设计为权限令牌。当前配方生成的书因标题大小写不一致而无法通过判定，见[权限令牌](#权限令牌)。
 
 ### 定义
 
@@ -266,7 +224,6 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
     "rarity": "epic",
     "item_model": "minecraft:enchanted_book",
     "enchantment_glint_override": false,
-    "enchantments": { "acovia:imprison": 1 },
     "custom_data": { "acovia:permission": true },
     "unbreakable": {},
     "minecraft:written_book_content": {
@@ -282,8 +239,7 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 
 ### 行为
 
-- 玩家手持该书命中生物时，`acovia:imprison` 的 `post_attack` 效果调用 `hook/enchantment/imprison_target`。
-- 点击书页中的 `ETERNITY` 直接执行同一函数。
+- 点击书页中的 `ETERNITY` 会执行 `hook/enchantment/imprison_target`。
 - 函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；已在 `acovia:niravos` 的目标直接返回，不重复传送，也不播放传送表现。传送后的音效、粒子与失明会在目标的新位置执行。
 - 该书的 `custom_data` 与书页内容满足 `predicate/has_permission` 的其他要求，但配方标题与判据中的标题大小写不一致，新合成的书不能通过判定；判定规则见[权限令牌](#权限令牌)。
 
@@ -337,18 +293,18 @@ Control Panel 是打开菜单的物品，配方为 4 铁锭 + 1 钻石。使用�
 
 ### 资源管理局
 
-`set/log_store` 设置村民等级 5，并写入 9 条原木交易；`set/stone_store` 设置村民等级 5，并写入 13 条石材交易。两类交易均为 1 颗绿宝石换 12 个方块。
+`set/log_store` 设置村民等级 5，并写入 9 条原木交易；`set/stone_store` 设置村民等级 5，并写入 13 条石材交易。木材为 1 颗绿宝石换 4 个，石材为 1 颗绿宝石换 16 个。
 
 | 函数 | 交易数 | 支付 | 获得 | 上限 |
 | --- | --- | --- | --- | --- |
-| `set/log_store` | 9 | 绿宝石 ×1 | 原木 ×12 | 256 |
-| `set/stone_store` | 13 | 绿宝石 ×1 | 方块 ×12 | 全部为 256 |
+| `set/log_store` | 9 | 绿宝石 ×1 | 原木 ×4 | 256 |
+| `set/stone_store` | 13 | 绿宝石 ×1 | 方块 ×16 | 全部为 256 |
 
 原木覆盖橡木、云杉、白桦、金合欢、樱花、丛林、深色橡木、红树与苍白橡木。石材覆盖圆石、石头、花岗岩、安山岩、闪长岩、砖块、沙子、沙砾、平滑石头、白色混凝土、黑色混凝土、深板岩与深板岩圆石。
 
 ### 附魔商店
 
-`set/magic_book_store` 不设置村民等级，写入 8 条交易。自定义附魔书直接出售，不再要求魔导书作为底物。
+`set/magic_book_store` 不设置村民等级，写入 6 条交易。自定义附魔书直接出售，不再要求魔导书作为底物。
 
 | 支付 | 获得 | 单次交付 | 上限 |
 | --- | --- | --- | --- |
@@ -356,12 +312,10 @@ Control Panel 是打开菜单的物品，配方为 4 铁锭 + 1 钻石。使用�
 | 绿宝石 ×12 | 耐久 III 附魔书 | 1 | 256 |
 | 绿宝石 ×16 | 经验修补附魔书 | 1 | 256 |
 | 绿宝石 ×32 + 钻石 ×1 | Lightning 附魔书 | 8 | 256 |
-| 绿宝石 ×48 + 钻石 ×1 | Control_AI 附魔书 | 12 | 256 |
 | 绿宝石 ×48 + 钻石 ×1 | Makeway 附魔书 | 12 | 256 |
 | 绿宝石 ×48 + 钻石 ×1 | Explode 附魔书 | 12 | 256 |
-| 绿宝石 ×64 + 钻石 ×1 | Destory 附魔书 | 16 | 256 |
 
-交易上限为 `maxUses`。`Destory` 的 `maxUses` 为 256；实际能否成交需在游戏内验证。修改价格、数量或上限时，必须同时更新 `set/magic_book_store`、[内置函数](/develop/datapack/functions)、[附魔](/develop/datapack/enchantments)与[服务器玩法](/server/gameplay)。
+交易上限为 `maxUses`。修改价格、数量或上限时，必须同时更新 `set/magic_book_store`、[内置函数](/develop/datapack/functions)、[附魔](/develop/datapack/enchantments)与[服务器玩法](/server/gameplay)。
 
 ## 权限令牌
 

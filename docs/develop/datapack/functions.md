@@ -156,8 +156,8 @@ loot give @s loot acovia:item/starter_kit
 
 | 函数 | 行为 |
 | --- | --- |
-| `acovia:set/log_store` | 写入 9 条原木交易，1 绿宝石换 12 个，上限 256 |
-| `acovia:set/stone_store` | 写入 13 条石材交易，1 绿宝石换 12 个 |
+| `acovia:set/log_store` | 写入 9 条原木交易，1 绿宝石换 4 个，上限 256 |
+| `acovia:set/stone_store` | 写入 13 条石材交易，1 绿宝石换 16 个 |
 | `acovia:set/magic_book_store` | 写入纸张、原版附魔书与自定义附魔书交易 |
 
 `log_store` 与 `stone_store` 将村民等级设为 5；`magic_book_store` 不修改等级。三个函数都只合并 `Invulnerable` 与 `Offers`（`log_store`、`stone_store` 另设 `VillagerData`），不生成村民。
@@ -170,10 +170,8 @@ loot give @s loot acovia:item/starter_kit
 | 绿宝石 ×12 | 耐久 III 附魔书 | 1 | 256 |
 | 绿宝石 ×16 | 经验修补附魔书 | 1 | 256 |
 | 绿宝石 ×32 + 钻石 ×1 | Lightning 附魔书 | 8 | 256 |
-| 绿宝石 ×48 + 钻石 ×1 | Control_AI 附魔书 | 12 | 256 |
 | 绿宝石 ×48 + 钻石 ×1 | Makeway 附魔书 | 12 | 256 |
 | 绿宝石 ×48 + 钻石 ×1 | Explode 附魔书 | 12 | 256 |
-| 绿宝石 ×64 + 钻石 ×1 | Destory 附魔书 | 16 | 256 |
 
 自定义附魔书不再要求魔导书作为底物，交易直接产出附魔书。
 
