@@ -75,7 +75,7 @@
 | `monster_spawn_light_level` | `15` | 怪物生成的光照条件 |
 | `monster_spawn_block_light_limit` | `0` | 方块光上限为 0 |
 
-`hook/enchantment/imprison_target` 将目标传送至该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；已在 `acovia:niravos` 的目标直接返回，不重复传送，也不播放传送表现。传送后的音效、粒子与失明会在目标的新位置执行。
+当前没有物品或附魔会把玩家送入该维度；如需进入，使用管理员命令。
 
 ## 边界与保护
 

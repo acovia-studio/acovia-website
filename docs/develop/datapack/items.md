@@ -39,7 +39,7 @@
 | Rewind Scroll | `acovia:rewind_scroll` | 无序合成：纸 + 末影珍珠 | `item_hook/use_rewind_scroll` | 使用 2 秒后送回主城 |
 | Invitation | `acovia:invitation` | `acovia:get/invitation` | `item_hook/use_invitation` | 使用 1 秒后正式加入 |
 | Make Way Rod | — | 有序合成：下界之星 + 2 命令方块 | — | 自带 Makeway，对土径铺路 |
-| The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | 设计为权限令牌；书页 ETERNITY 可执行囚禁 |
+| The Book Of Niravos | `acovia:permission` | 无序合成：书 + 命令方块 | — | 设计为权限令牌 |
 | Control Panel | `acovia:control_panel` | 有序合成：4 铁锭 + 钻石 | `item_hook/use_control_panel` | 打开菜单：职业与跨服传送 |
 
 ## Eroven
@@ -235,12 +235,11 @@ The Book Of Niravos 以成书为基础物品，设计为权限令牌。当前配
 }
 ```
 
-书页中的 `ETERNITY` 片段带有 `click_event`，执行 `function acovia:hook/enchantment/imprison_target`。`click_event` 与文本同属一个组件；修改书页会使权限判定失败，必须同步维护 `click_event`。
+书页中的 `ETERNITY` 只是带颜色、混淆和删除线的文本，没有点击事件。修改书页会使权限判定失败，必须同步维护 `written_book_content`。
 
 ### 行为
 
-- 点击书页中的 `ETERNITY` 会执行 `hook/enchantment/imprison_target`。
-- 函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；已在 `acovia:niravos` 的目标直接返回，不重复传送，也不播放传送表现。传送后的音效、粒子与失明会在目标的新位置执行。
+- 当前没有流放功能；点击 `ETERNITY` 不会触发命令。
 - 该书的 `custom_data` 与书页内容满足 `predicate/has_permission` 的其他要求，但配方标题与判据中的标题大小写不一致，新合成的书不能通过判定；判定规则见[权限令牌](#权限令牌)。
 
 ## Control Panel
