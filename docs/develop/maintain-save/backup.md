@@ -2,7 +2,7 @@
 
 服务器使用 [mc-saver](https://github.com/fovlin/mc-saver) 进行选择性备份。该工具依据世界目录中的 `saver.json` 规则，将指定的区域文件、玩家数据与根目录文件写入 ZIP 归档，不复制完整地图。
 
-选择性备份要求维护者明确各文件的作用。本页依次规定存档布局、文件作用、数据分级与操作流程。
+选择性备份要求维护者明确各文件的作用。下面先说明 26.1 之后的目录长什么样，再逐项说明哪些文件不能丢、哪些可以重建，最后给出可执行的备份与恢复步骤。
 
 ## 存档布局
 
@@ -11,12 +11,15 @@ Minecraft 26.1 更改了存档布局。旧备份与新服务器无法按同一�
 - 根目录同时包含 `dimensions/` 与 `players/`：新版，26.1 及以后。
 - 根目录包含 `region/` 与 `playerdata/`：旧版，1.21.11 及更早。
 
+升级后的存档可能同时残留两套目录。判断时优先看 `dimensions/minecraft/overworld/` 是否存在：存在就按新版处理；只有 `region/`、`players/` 还没生成时，先按旧版处理并在首次启动后复查。不要只凭两个目录名同时存在就认定版本。
+
 ### 新版（26.1 及以后）
 
 ```text
 world/
   level.dat
   level.dat_old
+  admin-level.dat
   session.lock
   icon.png
   players/
@@ -128,12 +131,13 @@ world/
 | 文件或目录 | 作用 | 丢失后的影响 |
 | --- | --- | --- |
 | `level.dat` | 存档基础数据：版本、名称、出生点、默认游戏模式等 | 存档可能无法打开，或出生点与模式被重置 |
+| `admin-level.dat` | 管理员模式元数据，用于在正常游玩与调试之间切换 | 无法切换到管理员模式；正常游玩不受影响 |
 | `data/minecraft/world_gen_settings.dat` | 种子与维度生成器设置 | 种子改变，地形按新种子重新生成 |
 | `data/minecraft/game_rules.dat` | 游戏规则 | 规则恢复默认值 |
 | `data/minecraft/world_clocks.dat` | 世界时间与游戏天数 | 时间恢复为初始值 |
 | `data/minecraft/weather.dat` | 天气与雷雨计时 | 天气状态重置 |
 | `data/minecraft/scoreboard.dat` | 计分板、队伍与目标 | 职业队伍与 `command_poi` 触发分数丢失；玩家需重新选择职业，成员身份（进度）不受影响 |
-| `data/minecraft/scheduled_events.dat` | 已排期的函数调用 | 计时器需等待下一次 `load` 或重新进入后恢复 |
+| `data/minecraft/scheduled_events.dat` | 已排期的函数调用 | 需重启服务器或执行 `/reload` 重新执行 `load`；玩家重进不会恢复，定时任务会停到那时 |
 | `data/minecraft/maps/` | 游戏内地图的内容与编号 | 地图物品保留，但地图内容丢失 |
 | `data/minecraft/command_storage.dat` | 数据包通过 `/data storage` 存储的数据 | 依赖存储的命令失效 |
 | `players/data/<uuid>.dat` | 背包、末影箱、位置、血量、经验与状态效果 | 玩家进度与自定义物品丢失 |
@@ -152,22 +156,23 @@ world/
 | `session.lock` | 会话锁，服务器运行时写入 | 不应备份；恢复时也不应保留 |
 | `level.dat_old` | 上一次 `level.dat` 的自动备份 | 可选，可用于回退 |
 
-若 `acovia-core` 位于 `world/datapacks/`，它将随 `datapacks/` 一同备份；若位于服务端根目录的 `datapacks/`，则不在世界目录内，必须单独从仓库部署。
+若 `acovia-core` 位于 `world/datapacks/`，它将随 `datapacks/` 一同备份；若位于服务端根目录的 `datapacks/`，则不在世界目录内，必须单独从仓库部署。生产环境只应选择一种部署位置，并在发布检查中确认；不要同时放两处，否则很容易回滚到旧副本。
 
 ## 数据分级
 
 按数据丢失后的影响分为四级。
 
-**必须保留**
+**关键（丢失后很难恢复）**
 
 - `level.dat`
+- `admin-level.dat`，若使用管理员模式切换
 - `data/minecraft/world_gen_settings.dat`（旧版位于 `level.dat`）
 - 各维度的 `region/`
 - `players/data/`
 - `data/minecraft/scoreboard.dat`
 - `datapacks/`，前提是 `acovia-core` 位于此目录
 
-**应当保留**
+**建议保留（影响体验或可部分重建）**
 
 - `entities/` 与 `poi/`
 - `data/minecraft/` 下的 `game_rules.dat`、`world_clocks.dat` 与 `weather.dat`
@@ -181,9 +186,9 @@ world/
 - `generated/`、`icon.png` 与 `level.dat_old`
 - `raids.dat` 与 `ender_dragon_fight.dat`
 - `command_storage.dat`，前提是数据包不使用存储
-- `random_sequences.dat`、`custom_boss_events.dat`、`stopwatches.dat`、`wandering_trader.dat` 等状态文件
+- `data/minecraft/` 下的 `random_sequences.dat`、`custom_boss_events.dat`、`stopwatches.dat`、`wandering_trader.dat` 等状态文件（具体路径以实际存档为准）
 
-**不应备份**
+**不要备份**
 
 - `session.lock`
 - 服务器日志、崩溃报告与缓存
@@ -213,7 +218,7 @@ world/
 - `range` 与 `simple` 的单位为区域索引，并非方块坐标。一个区域为 512×512 方块；区域 X 等于方块 X 除以 512 后向下取整。
 - `r.-1.-1.mca` 覆盖 -512 至 -1，`r.0.0.mca` 覆盖 0 至 511。当前主世界边界为 8182 格见方，覆盖区域索引 `-8,-8` 至 `7,7`；上例的 `-1,-1` 至 `0,0` 只覆盖中央 1024 格，使用前必须按实际边界调整。
 - `simple` 表示单个区域，适用于仅备份某一处建筑。
-- `file` 列出存档根目录下的文件或目录。
+- `file` 列出存档根目录下的文件或目录。如果存档使用管理员模式，再把 `admin-level.dat` 加入 `file`；没有该文件时不要列，否则 mc-saver 会按“列出但不存在”中止整个备份。
 
 ### 常用命令
 
@@ -265,7 +270,7 @@ mc-saver -l run /srv/minecraft/old-world /srv/backups/old-2026-11-20.zip
 1. 停止服务器，或在控制台执行 `save-off` 与 `save-all flush`，等待日志出现保存完成。不得直接复制正在写入的地图。
 2. 确认 `saver.json` 覆盖当前存在的维度与待保留区域。使用 `ls-dms` 对照 `world/dimensions/`。
 3. 运行 `mc-saver run`，将归档写入另一块磁盘。
-4. 使用 `unzip -l` 检查关键条目：`level.dat`、`data/minecraft/world_gen_settings.dat`、`players/data/` 及各维度的 `region/`。
+4. 使用 `unzip -l` 检查关键条目：新版看 `level.dat`、`data/minecraft/world_gen_settings.dat`、`players/data/` 与各维度 `region/`；若使用管理员模式，再看 `admin-level.dat`；旧版看 `level.dat`、`playerdata/` 与主世界 `region/`。
 5. 若服务器未停止，恢复 `save-on`。
 6. 将归档复制至另一台机器，并按日期保留多份。
 

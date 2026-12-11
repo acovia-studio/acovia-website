@@ -8,9 +8,9 @@
 | --- | --- | --- | --- | --- |
 | `minecraft:overworld` | 建造 | 原版 | 原版 | 8182 格（越界伤害） |
 | `acovia:resola` | 采集 | `minecraft:overworld` | 主世界噪声 | 无 |
-| `acovia:niravos` | 流放 | `acovia:niravos` | 固定古森林 | 无 |
+| `acovia:niravos` | 流放（永夜古森林） | `acovia:niravos` | 固定古森林 | 无 |
 
-主世界边界以 `(0, 0)` 为中心，边长 8182 格；其中 `[-512, 512]` 为受保护范围，越界行为见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
+主世界边界以 `(0, 0)` 为中心，边长 8182 格；其中 `[-512, 512]` 为中央受保护范围，东侧保留区的状态见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
 
 ### acovia:resola
 
@@ -50,13 +50,16 @@
 }
 ```
 
-`dimension_type/niravos.json` 定义以下规则：
+`dimension_type/niravos.json` 的关键字段如下：
 
 | 属性 | 值 | 效果 |
 | --- | --- | --- |
 | `has_fixed_time` | `true` | 时间固定，不使用昼夜循环 |
 | `skybox` | `end` | 天空盒使用末地样式 |
 | `height` / `logical_height` | `384` | 世界高度为 384 格，`min_y` 为 -64 |
+| `has_skylight` | `true` | 有天空光 |
+| `has_ceiling` | `false` | 没有基岩天花板 |
+| `coordinate_scale` | `1.0` | 与主世界坐标 1:1 |
 | `ambient_light` | `0.25` | 环境光为 0.25 |
 | `visual/sky_color` | `#000000` | 天空为黑色 |
 | `visual/fog_color` | `#181318` | 雾为近黑色 |
@@ -72,7 +75,7 @@
 | `monster_spawn_light_level` | `15` | 怪物生成的光照条件 |
 | `monster_spawn_block_light_limit` | `0` | 方块光上限为 0 |
 
-`hook/enchantment/imprison_target` 将目标传送至该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格。目标已在该维度时不会重复传送，也不会播放传送表现。
+`hook/enchantment/imprison_target` 将目标传送至该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格。当前命令顺序是先传送、再判断目标是否已在 `acovia:niravos`，命中就 `return`；因此传送后的音效、粒子与失明不会执行，已在该维度的目标也不会重复传送。
 
 ## 边界与保护
 
@@ -87,13 +90,13 @@ execute in minecraft:overworld run worldborder set 8182
 
 | 区域 | 坐标 | 行为 |
 | --- | --- | --- |
-| 中央允许区 | `x,z ∈ [-512, 512]` | 正常游玩 |
-| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 同样允许，不受边界伤害 |
+| 中央允许区 | `x,z ∈ [-512, 512]`（含端点，1025 格宽） | 正常游玩 |
+| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 判据中放行，但当前边界下不可达 |
 | 其他主世界区域 | 上述两区之外 | 触发 `tick_listener/beyond_border` |
 
-`beyond_border` 使用 `minecraft:location` 触发器，奖励函数 `hook/advancement/border_tip` 撤回进度、显示 actionbar，并以 `execute as @s at @s` 调用 `hook/border_damage`。每次触发造成 2 点魔法伤害并生成粒子。玩家移动到新的方块位置时才会再次触发，因此站在原地不会连续掉血，移动时会持续受伤。
+东侧保留区完全位于世界边界之外。正常游戏中玩家无法到达，因此它目前不会产生实际效果；要么扩大主世界边界，要么删除判据中的该区间。不要把它当作可用的建造区写进玩家指南。
 
-东侧保留区是判据中显式豁免的独立范围，数据包不解释其用途；修改前必须确认该区域对应的建筑或测试需求。
+`beyond_border` 使用 `minecraft:location` 触发器，奖励函数 `hook/advancement/border_tip` 撤回进度、显示 actionbar，并以 `execute as @s at @s` 调用 `hook/border_damage`。每次触发造成 2 点魔法伤害并生成粒子。`location` 每 20 tick 检查一次；只要玩家仍在越界区域，撤回后下一周期会再次触发，因此会持续掉血，与是否移动无关。
 
 世界边界按维度存储。主世界边界由加载函数重设；其他维度不设边界。若需为某维度设置边界，应在其维度数据中写入，或在函数中按维度执行 `worldborder`。
 
@@ -135,3 +138,5 @@ execute in minecraft:overworld run worldborder set 8182
 每个维度在 `dimensions/<命名空间>/<标识符>/` 下拥有独立的 `region/`、`entities/`、`poi/` 与 `data/`。`data/minecraft/` 中保存该维度的世界边界、区块标签与袭击状态。
 
 新增或修改维度生成器后，已生成的区块不会改变。新设置只影响尚未生成的区块。需要更换地形时，按[区域迁移](/develop/maintain-save/region-migration)处理，并先完成备份。
+
+自定义维度是否执行 `DataVersion` 检查与升级，需按目标版本确认；保守做法是先在原版维度完成升级，再把区域文件移入自定义维度。

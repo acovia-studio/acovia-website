@@ -1,6 +1,6 @@
 # 职业与菜单
 
-职业使用原版队伍表示，队伍只影响聊天前缀与成员归属，不影响权限。选择入口是 Control Panel 的对话框；对话框按钮通过 `command_poi` 触发器把编码写回服务器，再由 tick 监听进度分发。本页规定队伍、`command_poi` 协议、对话框与初始化流程。
+职业使用原版队伍表示，队伍只用于聊天前缀与成员归属，不影响权限。本数据包没有修改 `friendlyFire`、`collisionRule` 等队伍默认选项，这些默认值仍按原版生效。选择入口是 Control Panel 的对话框；对话框按钮通过 `command_poi` 触发器把编码写回服务器，再由 tick 监听进度分发。本页说明队伍、`command_poi` 协议、对话框与初始化流程。
 
 ## 队伍
 
@@ -55,16 +55,16 @@
 
 因此：
 
-1. 分数不在 1–2 时触发，包括无分数、0、64–73 与 96–97。无分数的玩家同样会被 `reserved_state` 复位为 1 或 2。
+1. 分数不在 1–2 时触发，包括 0、64–73 与 96–97。`load` 对所有在线玩家执行 `enable`；未设置分数的玩家会被置为 0，随后由 `initialize_player` 初始化并复位为 1 或 2。
 2. 奖励函数先撤回自身，再重新 `enable`，然后按分数分发。每个编码只处理一次。
-3. 处理完成后由 `poi_command/reserved_state` 把分数恢复为保留值：
+3. 进入具体处理函数后，先由 `poi_command/reserved_state` 把分数恢复为保留值，再执行加入队伍、传送等动作；未匹配任何编码时，分发末尾也会调用它复位。
 
 ```mcfunction
 execute if entity @s[advancements={acovia:welcome_to_acovia=true}] run return run scoreboard players set @s command_poi 1
 scoreboard players set @s command_poi 2
 ```
 
-成员为 1，访客为 2。保留值落在监听器条件的范围之外，因此不会自我触发。
+成员为 1，访客为 2。1/2 位于监听器排除的 `[1,2]` 内，因此条件不成立，不会自我触发。
 
 ## 选择流程
 
@@ -79,7 +79,7 @@ dialog job_select
                       └─ dialog show @s acovia:job_selected
 ```
 
-`select_*` 的顺序固定为：复位分数、加入队伍、显示确认对话框。加入队伍失败（例如队伍不存在）时，分数已经复位，玩家可重新打开菜单重试。
+`select_*` 的顺序固定为：复位分数、加入队伍、显示确认对话框。加入队伍失败（例如队伍不存在）时，分数已经复位，玩家可重新打开菜单重试；但当前实现仍会无条件显示“选择成功”对话框，修改职业流程时应补队伍存在性检查。
 
 `job/set/*` 只执行 `team join`、`tellraw` 与音效，不检查玩家身份。身份检查由调用方负责；当前所有调用方都先执行 `reserved_state`，因此访客与成员的分数状态不会混淆。
 
@@ -139,7 +139,7 @@ execute if entity @s[advancements={acovia:welcome_to_acovia=true}] run gamemode 
 5. 在 `hook/advancement/trigger_command_poi` 中分配新编码，并在 `job_select` 中添加按钮。
 6. 更新本页、[控制面板](/develop/datapack/control-panel)与更新日志。
 
-编码 1、2 是保留值，不得分配给职业；0、64–73、96–97 已占用，新编码应从未使用的整数中选择。
+编码 1、2 是保留值，不得分配给职业。`0`、`64–73`、`96–97` 已占用；新职业使用 `74–95`，新功能使用各自区段（`3–31` 状态、`32–63` 控制面板保留、`98–127` 传送保留），不要直接占用保留区。
 
 ## 验证
 

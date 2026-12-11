@@ -1,6 +1,6 @@
 # 内置函数
 
-函数位于 `data/acovia/function/`，按调用来源与生命周期分层。加载入口只有 `load`；其余函数分别服务于周期任务、事件钩子、职业、控制面板、商店与发放。本页规定各函数的输入上下文、副作用与调用约束。
+函数位于 `data/acovia/function/`，按调用来源与生命周期分层。加载入口只有 `load`；其余函数分别服务于周期任务、事件钩子、职业、控制面板、商店与发放。本页说明各函数的输入上下文、副作用与调用约束。
 
 ## 分层
 
@@ -17,7 +17,7 @@
 | `get/` | 发放物品与坐骑 | 命令方块、管理员 | 外部 |
 | `set/` | 商店交易写入 | 命令方块、管理员 | 外部 |
 | `transfer/` | 跨服传送 | `poi_command/` | 内部 |
-| `iterator/` | 批量区域操作 | 未启用 | 未启用 |
+| `iterator/` | 批量区域操作 | 未启用（文件以 `.mcfunction.disable` 停用） | 未启用 |
 
 `hook/`、`job/`、`poi_command/` 与 `item/arm_control_panel` 是内部实现，修改时必须在同一提交中同步引用它们的进度、对话框或函数。`load`、`get/*`、`set/*` 与 `item/give_control_panel` 是对外接口，可被命令方块、插件或管理员调用，其名称与执行上下文应保持稳定。
 
@@ -47,7 +47,7 @@ function acovia:item/arm_control_panel
 2. 两个 `cycle/` 函数在加载时各执行一次，并在函数内部清除旧调度后重新排期。
 3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界后的行为由 `advancement/tick_listener/beyond_border` 处理，不是传送，见[多维度](/develop/datapack/dimensions#边界与保护)。
 4. `job/setup` 创建职业队伍并设置聊天前缀。已存在的队伍与成员不受影响。
-5. `item/arm_control_panel` 把背包与主手槽中残留的 `acovia:control_panel_temp` 恢复为 armed 物品，覆盖重启或重载中断的重新武装。
+5. `item/arm_control_panel` 把背包、主手与副手中残留的 `acovia:control_panel_temp` 恢复为 armed 物品，覆盖重启或重载中断的重新武装。
 6. `load` 不重置职业成员、进度或成员身份。
 
 ## 周期任务
@@ -84,7 +84,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 | `acovia:hook/border_damage` | `hook/advancement/border_tip` | 对执行者造成 2 点魔法伤害，并生成青色尘埃粒子 |
 | `acovia:hook/new_player_gift` | `welcome_to_acovia` 的奖励 | 复位分数、启用 trigger、解锁面板配方、切换生存模式并发放新手礼包 |
 
-`apply_visitor_mode` 的提示文本为 `You are not on the server whitelist and are playing as a visitor.`。该函数由周期任务每 20 tick 重复执行，因此未加入的玩家即使手动切换游戏模式，也会在下一次检查时被切回冒险模式。
+`apply_visitor_mode` 的提示文本为 `You are not on the server whitelist and are playing as a visitor.`（你不在服务器白名单中，正以访客身份游玩）。该函数由周期任务每 20 tick 重复执行，因此未加入的玩家即使手动切换游戏模式，也会在下一次检查时被切回冒险模式。
 
 `new_player_gift` 的内容：
 
@@ -110,11 +110,11 @@ loot give @s loot acovia:item/starter_kit
 | `acovia:hook/advancement/border_tip` | `tick_listener/beyond_border`（`location`） | 撤回进度、显示 actionbar，并调用 `hook/border_damage` |
 | `acovia:hook/advancement/trigger_command_poi` | `tick_listener/trigger_command_poi`（`tick`） | 撤回进度、重新启用 trigger，按分数分发到 `poi_command/*` |
 
-`respawn` 的全服公告格式为 `<玩家> was pulled back from the brink of death by the rebirth flower`。Eroven 与 Rewind Scroll 均以 `spreadplayers 172.5 66.5 1 1 false @s` 在主世界选择落点；死亡保护与消耗动画由配方组件定义，函数只负责传送与表现。
+`respawn` 的全服公告格式为 `<玩家> was pulled back from the brink of death by the rebirth flower`（重生之花把你从死亡边缘拉了回来）。Eroven 与 Rewind Scroll 均以 `execute in minecraft:overworld run spreadplayers 172.5 66.5 1 1 false @s` 在主世界选择落点；死亡保护与消耗动画由配方组件定义，函数只负责传送与表现。
 
 `join_acovia` 不直接发放礼包：礼包由 `welcome_to_acovia` 的奖励函数 `hook/new_player_gift` 发放，因此重复使用邀请函不会重复发放。
 
-`border_tip` 显示 `You have exceeded the data-protected region!`，并以 `execute as @s at @s` 调用 `border_damage`。该进度被撤回后，玩家每次移动到新的方块位置都会再次触发，形成持续的边界伤害。
+`border_tip` 显示 `You have exceeded the data-protected region!`（你已超出受保护区域！），并以 `execute as @s at @s` 调用 `border_damage`。该进度被撤回后，`location` 每 20 tick 会再次触发，形成持续的边界伤害。
 
 `trigger_command_poi` 的分发改见[职业与菜单](/develop/datapack/jobs#command-poi-协议)；控制面板的重新武装流程见[控制面板](/develop/datapack/control-panel)。
 
@@ -184,7 +184,7 @@ loot give @s loot acovia:item/starter_kit
 | `acovia:get/fly_tool` | 玩家 | 在当前位置生成微型飞行坐骑 |
 | `acovia:get/invitation` | 玩家 | 发放 1 张 Invitation |
 
-`fly_tool` 生成 `minecraft:happy_ghast`，属性为 `minecraft:scale: 0.2` 与 `minecraft:flying_speed: 0.055`，并带有 `Invulnerable`、`NoAI`、`Silent` 与 `Tags: [Acovia]`。`get/compass` 与根目录的 `fly_tool` 不在当前数据包中。
+`fly_tool` 生成 `minecraft:happy_ghast`，属性为 `minecraft:scale: 0.2` 与 `minecraft:flying_speed: 0.055`，并带有 `Invulnerable`、`NoAI`、`Silent` 与 `Tags: [Acovia]`。
 
 ## 跨服传送
 
@@ -197,9 +197,9 @@ loot give @s loot acovia:item/starter_kit
 
 ## 迭代器（未启用）
 
-`iterator/` 中的 `start`、`step`、`apply`、`stop` 当前全部为注释，不包含可执行命令。该目录用于按网格批量处理区域，尚未接入任何触发入口。
+`iterator/` 中的 `start`、`step`、`apply`、`stop` 以 `.mcfunction.disable` 后缀停用，文件内仍是完整命令；它们不会被打包加载，也没有接入任何触发入口。该目录用于按网格批量处理区域。
 
-如需使用，请自行取消注释。
+如需启用，必须把四个文件改回 `.mcfunction`，并先在测试存档中验证 forceload 配额、单次范围与 `max_block_modifications`。
 
 ::: warning
 迭代器仅可在测试环境中使用，不得在生产环境运行。启用前必须重新验证分块体量、forceload 配额与 `max_block_modifications`；单次处理的范围不得使服务端单 tick 超时。

@@ -10,7 +10,7 @@
 | 物品钩子 | `item_hook/` | 不显示 | 将物品使用、背包变化接到函数 |
 | tick 监听 | `tick_listener/` | 不显示 | 每 tick 检查位置或分数条件 |
 
-事件触发器没有 `display` 字段。`welcome_to_acovia` 有 `display`，但条件为 `minecraft:impossible`，只能由函数或命令授予。
+本数据包的事件钩子进度不设置 `display` 字段。`welcome_to_acovia` 有 `display`，但条件为 `minecraft:impossible`，只能由函数或命令授予。
 
 ## 进度一览
 
@@ -49,7 +49,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 
 ### beyond_border
 
-`tick_listener/beyond_border` 使用 `minecraft:location` 触发器，条件为判据 `acovia:is_beyond_border`。`location` 在玩家移动到新的方块位置时检查，因此站在原地不会连续触发；移动时会反复触发。
+`tick_listener/beyond_border` 使用 `minecraft:location` 触发器，条件为判据 `acovia:is_beyond_border`。`location` 每 20 tick 触发一次；只要玩家仍在越界区域，奖励函数撤回后下一周期会再次触发，因此会持续掉血，与是否移动无关。
 
 奖励函数 `hook/advancement/border_tip` 先撤回进度，再显示 actionbar 并调用 `hook/border_damage`。伤害为 2 点魔法伤害，并生成粒子。判定与豁免区域见[多维度](/develop/datapack/dimensions#边界与保护)。
 
@@ -73,21 +73,21 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 }
 ```
 
-奖励函数撤回进度、重新启用 trigger，并按分数分发到 `poi_command/*`，最后把分数复位为 1 或 2。编码与流程见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
+奖励函数撤回进度、重新启用 trigger，并按分数分发到 `poi_command/*`。具体处理函数先复位分数；未匹配任何编码时，分发末尾也会把分数复位为 1 或 2。编码与流程见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
 
 ## 判据
 
 | 判据 | 条件 | 用途 |
 | --- | --- | --- |
 | `acovia:is_beyond_border` | 位于主世界，且位置既不在 `x,z ∈ [-512, 512]` 内，也不在东侧保留区 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 内 | 边界提示与伤害 |
-| `acovia:has_permission` | 主手持有匹配作者、标题、页内容与 `custom_data` 的成书 | 管理权限判定 |
+| `acovia:has_permission` | 主手持有匹配作者、标题、页内容与 `custom_data` 的成书 | 未接入；供外部命令或插件调用 |
 | `acovia:item_is_empty` | `entity_properties.slots: {}` | 未被引用 |
 
-`is_beyond_border` 由两个条件合成：维度为 `minecraft:overworld`，且位置不落在上述两个允许区域内。中央允许区为边长 1024 格的主城与建造范围；东侧允许区是独立于中央范围的保留区，当前数据包不解释其用途，修改前必须确认。
+`is_beyond_border` 由两个条件合成：维度为 `minecraft:overworld`，且位置不落在上述两个允许区域内。中央允许区为 `x,z ∈ [-512, 512]` 的主城与建造范围，含端点共 1025 格宽；东侧允许区是独立于中央范围的保留区，但当前世界边界只覆盖 `-4091..4091`，该区间在边界之外，正常游戏无法到达。若保留区仍需使用，必须先扩大边界；否则应删除判据中的这一段。
 
 `has_permission` 只检查物品组件，不检查玩家权限组。任何带有相同组件的成书均可通过判定，因此只适用于受控环境。判据要求标题为 `The book of Niravos`，而当前配方生成 `The Book Of Niravos`，两者大小写不一致，详见[物品与配方](/develop/datapack/items#权限令牌)。
 
-`item_is_empty` 的判据为 `entity_properties.slots: {}`，当前未被任何进度或函数引用。该判据不对物品作实际约束，不应作为空槽检查使用。
+`item_is_empty` 的判据为 `entity_properties.slots: {}`，当前未被任何进度或函数引用。该判据不对物品作实际约束，不应作为空槽检查使用；如果后续没有用途，建议删除该文件。
 
 ## 验证
 

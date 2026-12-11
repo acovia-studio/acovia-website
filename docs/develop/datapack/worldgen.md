@@ -1,6 +1,6 @@
 # 世界生成
 
-世界生成文件位于 `data/acovia/worldgen/`。数据包定义一个生物群系 `acovia:ancient_forest`，以及该群系使用的地物与放置规则。该群系由 `acovia:niravos` 固定使用；本页规定其组成与修改约束。
+世界生成文件位于 `data/acovia/worldgen/`。数据包定义一个生物群系 `acovia:ancient_forest`，以及该群系使用的地物与放置规则。该群系由 `acovia:niravos` 固定使用；本页说明其组成与修改约束。
 
 ## 生物群系
 
@@ -41,7 +41,7 @@
 - `configured_feature/` 定义地物本身，例如树木的高度、树叶类型与根系。
 - `placed_feature/` 定义放置规则，例如出现次数、高度分布与生物群系过滤。
 
-`feature/` 目录中的同名文件为历史遗留定义，当前不生效。修改地物时必须编辑 `configured_feature/` 与 `placed_feature/`，不得修改 `feature/`。
+`feature/` 目录中的同名文件为历史遗留定义，不参与加载。修改地物时必须编辑 `configured_feature/` 与 `placed_feature/`；清理 `feature/` 前先确认没有脚本仍在引用，若确认无用应连同 `flower.list`、`get_all_flower.py` 的旧副本一起删除。
 
 ### 古树
 
@@ -71,7 +71,7 @@
 - `ancient_grass` 的权重为：矮草 20、高草 40、蕨 20、灌木 20。
 - `ancient_flower` 的权重表由 `flower.list` 生成。该列表当前含 31 项，过滤以 `leaves` 结尾的 2 项后得到 29 项，每项权重 100。`get_all_flower.py` 读取 `flower.list`，过滤以 `leaves` 结尾的条目，并重写 `ancient_flower.json` 的权重表。
 
-新增花朵时，必须更新 `flower.list`，重新运行生成脚本，并检查 `configured_feature` 中的引用。
+新增花朵时，必须更新 `flower.list`，在 `data/acovia/worldgen/configured_feature/` 目录运行 `python3 get_all_flower.py`，并检查 `configured_feature` 中的引用。脚本使用相对路径，换目录运行会读不到 `flower.list`。
 
 ### 放置规则
 
@@ -104,4 +104,4 @@
 6. 使用 `/place feature acovia:<id>` 可在当前位置单独测试地物。
 7. 按[备份](/develop/maintain-save/backup)保留存档，并按[区域迁移](/develop/maintain-save/region-migration)处理需要保留的旧地形。
 
-修改群系或地物后，旧区块仍保持原样；只有新生成的区块使用新设置。若需要让旧区域也使用新地形，必须更换种子或迁移区块，无法通过 `/reload` 完成。
+修改群系或地物后，旧区块仍保持原样；只有新生成的区块使用新设置。换种子只影响尚未生成的区块，不会重写旧区块；若需要让旧区域也使用新地形，必须删除或替换旧区域文件，或按[区域迁移](/develop/maintain-save/region-migration)处理。无法通过 `/reload` 完成。

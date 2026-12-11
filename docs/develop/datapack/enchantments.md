@@ -1,6 +1,6 @@
 # 附魔
 
-自定义附魔使用数据驱动的 `enchantment` JSON，位于 `data/acovia/enchantment/`。附魔声明适用物品、效果、成本与互斥关系；行为由原版效果类型或 `run_function` 调用 `function/hook/enchantment/` 完成。本页规定各附魔的配置与行为。
+自定义附魔使用数据驱动的 `enchantment` JSON，位于 `data/acovia/enchantment/`。附魔声明适用物品、效果、成本与互斥关系；行为由原版效果类型或 `run_function` 调用 `function/hook/enchantment/` 完成。本页说明各附魔的配置与行为。
 
 ## 定义
 
@@ -151,11 +151,11 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 | `slots` | `mainhand`、`offhand` |
 | `exclusive_set` | 空 |
 
-效果为 `minecraft:post_attack` 调用 `acovia:hook/enchantment/imprison_target`。函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；目标已在该维度时直接返回，不重复传送，也不播放传送表现。成书页中的 `ETERNITY` 点击事件调用同一函数。
+效果为 `minecraft:post_attack` 调用 `acovia:hook/enchantment/imprison_target`。函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格。当前命令顺序是先传送、再判断目标是否已在 `acovia:niravos`，命中就 `return`；因此传送后的音效、粒子与失明不会执行，已在该维度的目标也不会重复传送。若要保留传送表现，需要把 `return` 移到传送前，或把表现放到 `return` 之前。成书页中的 `ETERNITY` 点击事件调用同一函数。
 
 ## 商店
 
-`function/set/magic_book_store` 写入以下交易：
+`function/set/magic_book_store` 共写入 8 条交易：纸换绿宝石、耐久 III、经验修补，以及下表的 5 种自定义附魔书。这里只列自定义附魔书：
 
 | 附魔书 | 支付 | 单次交付 | 交易上限 |
 | --- | --- | --- | --- |
@@ -165,7 +165,7 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 | Explode | 48 绿宝石 + 1 钻石 | 12 本 | 256 |
 | Destory | 64 绿宝石 + 1 钻石 | 16 本 | 256 |
 
-自定义附魔书直接出售，不再要求魔导书作为底物。修改价格、数量或 `maxUses` 时，必须同时更新 `magic_book_store`、[内置函数](/develop/datapack/functions)与本页。
+自定义附魔书直接出售，不再要求魔导书作为底物。修改价格、数量或 `maxUses` 时，必须同时更新 `magic_book_store`、[内置函数](/develop/datapack/functions)、[物品与配方](/develop/datapack/items)与[服务器玩法](/server/gameplay)。
 
 ## 扩展约束
 
