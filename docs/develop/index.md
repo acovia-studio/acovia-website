@@ -1,6 +1,6 @@
 # 开发文档
 
-本文档是 `acovia-core` 数据包与 Acovia 服务端维护的参考手册。当前基线为 `acovia-core@5d9f410`（2026-12-11 核对）；数据包更新后，应在同一次提交中修正文档并更新基线。
+本文档是 `acovia-core` 数据包与 Acovia 服务端维护的参考手册。当前基线为 `acovia-core@57b32d9`（2026-12-11 核对）；数据包更新后，应在同一次提交中修正文档并更新基线。
 
 ## 适用范围
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | 数据包 | `acovia-core` |
 | 仓库 | `git@github.com:acovia-studio/acovia-core.git` |
-| 文档基线 | `acovia-core@5d9f410`（2026-12-11） |
+| 文档基线 | `acovia-core@57b32d9`（2026-12-11） |
 | 命名空间 | `acovia` |
 | `pack_format` | 121 |
 | 目标版本 | Minecraft 26.x |

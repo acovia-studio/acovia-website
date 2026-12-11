@@ -26,7 +26,7 @@
 | 标识符 | 名称 | 适用物品 | 效果 | 商店 |
 | --- | --- | --- | --- | --- |
 | `acovia:explode` | Explode | 弓 | 半径 4 格的爆炸 | 4 绿宝石 + 1 钻石，1 本 |
-| `acovia:lightning` | Lightning | 弓 | 落点 3 格内最近的实体受到雷击 | 4 绿宝石 + 1 钻石，1 本 |
+| `acovia:lightning` | Lightning | 弓 | 在箭的落点召唤雷击 | 4 绿宝石 + 1 钻石，1 本 |
 | `acovia:make_way` | Makeway | 铲子 | 将土径替换为石质路面；与效率、时运、精准采集互斥 | 4 绿宝石 + 1 钻石，1 本 |
 
 商店价格由 `function/set/magic_book_store` 写入，每次交易交付 1 本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
@@ -44,10 +44,10 @@
 | `slots` | `mainhand`、`offhand` |
 | `exclusive_set` | 空 |
 
-效果全部由原版 `minecraft:explode` 组件执行，不使用 `run_function`：
+效果如下：
 
-- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者的爆炸。
-- `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false` 的爆炸。
+- `minecraft:hit_block`：当触发实体是箭时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者的爆炸，然后调用 `clear_self` 移除箭。
+- `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false` 的爆炸；不调用函数。
 
 `block_interaction` 为 `none`，爆炸不破坏方块；`create_fire` 为 `false`，不会引燃周围方块。
 
@@ -66,8 +66,8 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体的 `item.id` 为 `minecraft:arrow` 时，调用 `acovia:hook/enchantment/lightning_hit_block`，在落点 3 格内选择最近的实体（排除箭）召唤闪电。
-- `minecraft:post_attack`：当伤害来源不是直接攻击时，调用 `acovia:hook/enchantment/strike_lightning`，在受击者位置召唤闪电。
+- `minecraft:hit_block`：当触发实体是箭时，在箭的位置召唤 `minecraft:lightning_bolt`，然后调用 `clear_self` 移除箭。
+- `minecraft:post_attack`：当伤害来源不是直接攻击时，在受击者位置召唤 `minecraft:lightning_bolt`；不调用函数。
 
 ## Makeway
 
@@ -91,6 +91,8 @@
 | `minecraft:cobblestone` | 20 |
 | `minecraft:cracked_stone_bricks` | 10 |
 | `minecraft:mossy_cobblestone` | 10 |
+
+另有一个 `minecraft:attributes` 效果，以 `add_multiplied_base` 对 `minecraft:mining_efficiency` 加 0；它不改变实际挖掘速度。
 
 Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台即可获得该附魔。
 
