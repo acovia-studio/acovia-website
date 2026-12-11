@@ -26,7 +26,7 @@
 | 标识符 | 名称 | 适用物品 | 效果 | 商店 |
 | --- | --- | --- | --- | --- |
 | `acovia:explode` | Explode | 弓 | 半径 4 格的爆炸 | 4 绿宝石 + 1 钻石，1 本 |
-| `acovia:lightning` | Lightning | 弓 | 在箭的落点召唤雷击 | 4 绿宝石 + 1 钻石，1 本 |
+| `acovia:lightning` | Lightning | 弓 | 命中生物时在目标位置召唤雷击 | 4 绿宝石 + 1 钻石，1 本 |
 | `acovia:make_way` | Makeway | 铲子 | 将土径替换为石质路面；与效率、时运、精准采集互斥 | 4 绿宝石 + 1 钻石，1 本 |
 
 商店价格由 `function/set/magic_book_store` 写入，每次交易交付 1 本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
@@ -66,7 +66,8 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体属于 `#minecraft:arrows` 时，在箭的位置召唤 `minecraft:lightning_bolt`，然后调用 `clear_self` 移除箭。
+没有 `hit_block` 效果，命中方块不会触发。
+
 - `minecraft:post_attack`：当伤害来源不是直接攻击时，在受击者位置召唤 `minecraft:lightning_bolt`；不调用函数。
 
 ## Makeway

@@ -13,7 +13,7 @@
 - 附魔书交易改为每次交付 1 本，价格折算为 4 绿宝石 + 1 钻石。
 - 炼金术师（Alchemist）职业前缀颜色改为 aqua。
 - 移除《The Book Of Niravos》书页的 `ETERNITY` 点击效果。
-- Explode 与 Lightning 命中方块后会移除箭；Lightning 改为在落点召唤雷击。
+- Explode 命中方块后会移除箭；Lightning 只在命中生物时落雷。
 - 移除 Magic Rod 配方。
 - Explode 附魔改为原版爆炸组件执行；爆炸不破坏方块，不引燃。
 
