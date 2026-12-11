@@ -151,7 +151,7 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 | `slots` | `mainhand`、`offhand` |
 | `exclusive_set` | 空 |
 
-效果为 `minecraft:post_attack` 调用 `acovia:hook/enchantment/imprison_target`。函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格。当前命令顺序是先传送、再判断目标是否已在 `acovia:niravos`，命中就 `return`；因此传送后的音效、粒子与失明不会执行，已在该维度的目标也不会重复传送。若要保留传送表现，需要把 `return` 移到传送前，或把表现放到 `return` 之前。成书页中的 `ETERNITY` 点击事件调用同一函数。
+效果为 `minecraft:post_attack` 调用 `acovia:hook/enchantment/imprison_target`。函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；已在 `acovia:niravos` 的目标直接返回，不重复传送，也不播放传送表现。传送后的音效、粒子与失明会在目标的新位置执行。成书页中的 `ETERNITY` 点击事件调用同一函数。
 
 ## 商店
 

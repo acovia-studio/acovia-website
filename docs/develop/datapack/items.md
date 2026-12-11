@@ -29,7 +29,7 @@
 
 三个 `consume_item` 钩子（Rewind Scroll、Invitation、Control Panel）都只匹配 `custom_data`，不限制基础物品；任何带相同键的可消耗物品都能触发。Eroven 额外限制 `minecraft:totem_of_undying`。若担心伪造，应在进度的 `conditions` 中补 `items`。
 
-示例中的组件键可能省略 `minecraft:` 前缀以便阅读；实际写入时与源文件保持一致。注意：`consumable.sound` 在 `control_panel.json` 中是字符串，在 `rewind_scroll.json` 与 `get/invitation.mcfunction` 中是 `{ "sound_id": "" }`，两种写法目前并存，需在 26.3 中确认哪一种有效。
+示例中的组件键可能省略 `minecraft:` 前缀以便阅读；实际写入时与源文件保持一致。`consumable.sound` 统一使用字符串；需要静音时用 `minecraft:intentionally_empty`，不要用空对象。
 
 ## 物品一览
 
@@ -118,7 +118,7 @@ Rewind Scroll 以附魔书为基础物品，用于在消耗后返回主城。
       "animation": "bow",
       "consume_seconds": 2,
       "has_consume_particles": false,
-      "sound": { "sound_id": "" },
+      "sound": "minecraft:intentionally_empty",
       "on_consume_effects": [
         { "type": "play_sound", "sound": "minecraft:item.totem.use" }
       ]
@@ -154,7 +154,7 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
       "animation": "none",
       "consume_seconds": 1,
       "has_consume_particles": false,
-      "sound": { "sound_id": "" },
+      "sound": "minecraft:intentionally_empty",
       "on_consume_effects": [
         { "type": "play_sound", "sound": "minecraft:item.book.page_turn" }
       ]
@@ -284,7 +284,7 @@ The Book Of Niravos 以成书为基础物品，携带 `acovia:imprison` 附魔�
 
 - 玩家手持该书命中生物时，`acovia:imprison` 的 `post_attack` 效果调用 `hook/enchantment/imprison_target`。
 - 点击书页中的 `ETERNITY` 直接执行同一函数。
-- 函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格。当前命令顺序是先传送、再判断目标是否已在 `acovia:niravos`，命中就 `return`；因此传送后的音效、粒子与失明不会执行，已在该维度的目标也不会重复传送。若要保留传送表现，需要把 `return` 移到传送前，或把表现放到 `return` 之前。
+- 函数将不在 `acovia:niravos` 的目标送入该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；已在 `acovia:niravos` 的目标直接返回，不重复传送，也不播放传送表现。传送后的音效、粒子与失明会在目标的新位置执行。
 - 该书的 `custom_data` 与书页内容满足 `predicate/has_permission` 的其他要求，但配方标题与判据中的标题大小写不一致，新合成的书不能通过判定；判定规则见[权限令牌](#权限令牌)。
 
 ## Control Panel
@@ -342,11 +342,9 @@ Control Panel 是打开菜单的物品，配方为 4 铁锭 + 1 钻石。使用�
 | 函数 | 交易数 | 支付 | 获得 | 上限 |
 | --- | --- | --- | --- | --- |
 | `set/log_store` | 9 | 绿宝石 ×1 | 原木 ×12 | 256 |
-| `set/stone_store` | 13 | 绿宝石 ×1 | 方块 ×12 | 前 9 条为 256；后 4 条未声明 `maxUses`，实际可用次数需在 26.3 中实测确认 |
+| `set/stone_store` | 13 | 绿宝石 ×1 | 方块 ×12 | 全部为 256 |
 
 原木覆盖橡木、云杉、白桦、金合欢、樱花、丛林、深色橡木、红树与苍白橡木。石材覆盖圆石、石头、花岗岩、安山岩、闪长岩、砖块、沙子、沙砾、平滑石头、白色混凝土、黑色混凝土、深板岩与深板岩圆石。
-
-石材交易的后 4 条没有声明 `maxUses`，与下面的新增约束不一致；修改石材交易时应补上，或在 26.3 中确认默认值后再写死。
 
 ### 附魔商店
 

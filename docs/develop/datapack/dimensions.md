@@ -10,7 +10,7 @@
 | `acovia:resola` | 采集 | `minecraft:overworld` | 主世界噪声 | 无 |
 | `acovia:niravos` | 流放（永夜古森林） | `acovia:niravos` | 固定古森林 | 无 |
 
-主世界边界以 `(0, 0)` 为中心，边长 8182 格；其中 `[-512, 512]` 为中央受保护范围，东侧保留区的状态见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
+主世界边界以 `(0, 0)` 为中心，边长 8182 格；中央 `x,z ∈ [-512, 512]` 为受保护范围，判据还额外放行东侧 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 的保留区。越界行为见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
 
 ### acovia:resola
 
@@ -75,7 +75,7 @@
 | `monster_spawn_light_level` | `15` | 怪物生成的光照条件 |
 | `monster_spawn_block_light_limit` | `0` | 方块光上限为 0 |
 
-`hook/enchantment/imprison_target` 将目标传送至该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格。当前命令顺序是先传送、再判断目标是否已在 `acovia:niravos`，命中就 `return`；因此传送后的音效、粒子与失明不会执行，已在该维度的目标也不会重复传送。
+`hook/enchantment/imprison_target` 将目标传送至该维度，落点以原点为中心、最大半径 5120 格，命令的最小间距参数为 64 格；已在 `acovia:niravos` 的目标直接返回，不重复传送，也不播放传送表现。传送后的音效、粒子与失明会在目标的新位置执行。
 
 ## 边界与保护
 
@@ -91,10 +91,10 @@ execute in minecraft:overworld run worldborder set 8182
 | 区域 | 坐标 | 行为 |
 | --- | --- | --- |
 | 中央允许区 | `x,z ∈ [-512, 512]`（含端点，1025 格宽） | 正常游玩 |
-| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 判据中放行，但当前边界下不可达 |
+| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 同样允许，不受边界伤害 |
 | 其他主世界区域 | 上述两区之外 | 触发 `tick_listener/beyond_border` |
 
-东侧保留区完全位于世界边界之外。正常游戏中玩家无法到达，因此它目前不会产生实际效果；要么扩大主世界边界，要么删除判据中的该区间。不要把它当作可用的建造区写进玩家指南。
+东侧保留区是独立于中央范围的狭长区域，判据中显式放行。
 
 `beyond_border` 使用 `minecraft:location` 触发器，奖励函数 `hook/advancement/border_tip` 撤回进度、显示 actionbar，并以 `execute as @s at @s` 调用 `hook/border_damage`。每次触发造成 2 点魔法伤害并生成粒子。`location` 每 20 tick 检查一次；只要玩家仍在越界区域，撤回后下一周期会再次触发，因此会持续掉血，与是否移动无关。
 
