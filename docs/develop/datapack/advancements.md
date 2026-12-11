@@ -83,7 +83,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 | `acovia:has_permission` | 主手持有匹配作者、标题、页内容与 `custom_data` 的成书 | 未接入；供外部命令或插件调用 |
 | `acovia:item_is_empty` | `entity_properties.slots: {}` | 未被引用 |
 
-`is_beyond_border` 由两个条件合成：维度为 `minecraft:overworld`，且位置不落在上述两个允许区域内。中央允许区为 `x,z ∈ [-512, 512]` 的主城与建造范围，含端点共 1025 格宽；东侧允许区是独立于中央范围的保留区，但当前世界边界只覆盖 `-4091..4091`，该区间在边界之外，正常游戏无法到达。若保留区仍需使用，必须先扩大边界；否则应删除判据中的这一段。
+`is_beyond_border` 由两个条件合成：维度为 `minecraft:overworld`，且位置不落在上述两个允许区域内。中央允许区为 `x,z ∈ [-512, 512]` 的主城与建造范围，含端点共 1025 格宽；东侧允许区为 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 的狭长保留区。两个区域都在判据中显式放行。
 
 `has_permission` 只检查物品组件，不检查玩家权限组。任何带有相同组件的成书均可通过判定，因此只适用于受控环境。判据要求标题为 `The book of Niravos`，而当前配方生成 `The Book Of Niravos`，两者大小写不一致，详见[物品与配方](/develop/datapack/items#权限令牌)。
 
