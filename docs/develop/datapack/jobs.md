@@ -16,7 +16,7 @@
 | Redstone Engineer | `job_redstone` | `[Redstone]` 深红色 | Construction | 69 |
 | Explorer | `job_explorer` | `[Explorer]` 淡紫色 | Exploration | 70 |
 | Trader | `job_trader` | `[Trader]` 金色 | Economy | 71 |
-| Alchemist | `job_alchemist` | `[Alchemist]` 深紫色 | Support | 72 |
+| Alchemist | `job_alchemist` | `[Alchemist]` 青色（`aqua`） | Support | 72 |
 
 离开职业使用编码 73。原版 `team join` 会先把玩家从原队伍移除，因此同一玩家只属于一个职业队伍。
 

@@ -11,6 +11,7 @@
 - 移除 Control_AI、Destory、Imprison 三种自定义附魔。
 - 附魔商店下架 Control_AI 与 Destory 附魔书。
 - 附魔书交易改为每次交付 1 本，价格折算为 4 绿宝石 + 1 钻石。
+- 炼金术师（Alchemist）职业前缀颜色改为 aqua。
 - 移除 Magic Rod 配方。
 - Explode 附魔改为原版爆炸组件执行；爆炸不破坏方块，不引燃。
 
