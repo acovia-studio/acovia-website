@@ -40,4 +40,4 @@ Acovia 是一个以原版生存为核心、中世纪风格为视觉基调的 Min
 
 ---
 
-> 由 柏茯灵_RsDline / REoxygen 编写
+> 由 柏茯灵 / REoxygen 编写
