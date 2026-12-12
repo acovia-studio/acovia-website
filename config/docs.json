@@ -1,17 +1,17 @@
 {
-  "title": "DOCS_GO",
+  "title": "Acovia",
   "description": "原版中世纪风格 Minecraft 服务器",
   "lang": "zh-CN",
   "src_dir": "docs",
   "out_dir": "dist",
   "public_dir": "public",
   "clean_urls": true,
-  "site_url": "https://acovia.net/",
+  "site_url": "https://acovia.net",
   "sidebar_file": "config/sidebar.json",
-  "sitemap": false,
-  "logo": "/docs-go.svg",
-  "favicon": "",
-  "appearance": "auto",
+  "sitemap": true,
+  "logo": "/acovia.svg",
+  "favicon": "/favicon.ico",
+  "appearance": "dark",
   "nav": [
     {
       "text": "首页",
@@ -19,11 +19,13 @@
     },
     {
       "text": "服务器",
-      "link": "/server"
+      "link": "/server",
+      "active_match": "/server"
     },
     {
       "text": "开发文档",
-      "link": "/develop"
+      "link": "/develop",
+      "active_match": "/develop"
     }
   ],
   "social_links": [
@@ -39,20 +41,20 @@
     }
   ],
   "ui": {
-    "skip_to_content": "Skip to content",
-    "menu": "Menu",
-    "page_menu": "Page menu",
-    "theme": "Toggle theme",
-    "edit_page": "Edit this page",
-    "last_updated": "Last updated",
-    "not_found_title": "Page not found",
-    "not_found_text": "The page you are looking for does not exist or has moved.",
-    "back_home": "Back to home",
-    "copy": "Copy",
-    "copied": "Copied"
+    "skip_to_content": "跳到正文",
+    "menu": "菜单",
+    "page_menu": "页面菜单",
+    "theme": "切换主题",
+    "edit_page": "编辑此页",
+    "last_updated": "最后更新",
+    "not_found_title": "页面未找到",
+    "not_found_text": "你要找的页面不存在或已移动。",
+    "back_home": "返回首页",
+    "copy": "复制",
+    "copied": "已复制"
   },
   "outline": {
-    "label": "On this page",
+    "label": "本页目录",
     "level": [
       2,
       3
@@ -61,6 +63,6 @@
   "edit_link": "",
   "last_updated": true,
   "prev_next": true,
-  "prev_text": "Previous page",
-  "next_text": "Next page"
+  "prev_text": "上一页",
+  "next_text": "下一页"
 }

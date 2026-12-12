@@ -2,7 +2,7 @@
 
 Acovia 官方站点。内容页由 docs-go 生成，首页是一份独立的静态 HTML。
 
-首页样式只作用于首页；文档页沿用 docs-go 主题的布局，由 `public/assets/style.css` 覆盖配色，使其与首页一致。
+首页样式只作用于首页；文档页沿用 docs-go 默认主题。
 
 ## 构建
 
@@ -20,7 +20,6 @@ config/sidebar.json          文档侧边栏
 docs/                        server / gameplay / changelog 等 Markdown 页面
 public/index.html            首页源文件
 public/assets/acovia.css     首页样式
-public/assets/style.css      文档页配色覆盖
 public/assets/acovia.js      首页的复制地址按钮
 ```
 
