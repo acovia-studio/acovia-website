@@ -38,18 +38,6 @@
       "label": "Bilibili"
     }
   ],
-  "social_links": [
-    {
-      "icon": "github",
-      "link": "https://github.com/acovia-studio/acovia-website",
-      "label": "GitHub"
-    },
-    {
-      "icon": "bilibili",
-      "link": "https://b23.tv/gOLGiGq",
-      "label": "Bilibili"
-    }
-  ],
   "ui": {
     "skip_to_content": "Skip to content",
     "menu": "Menu",
