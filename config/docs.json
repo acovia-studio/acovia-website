@@ -9,8 +9,8 @@
   "site_url": "https://acovia.net",
   "sidebar_file": "config/sidebar.json",
   "sitemap": true,
-  "logo": "/acovia.svg",
-  "favicon": "/favicon.ico",
+  "logo": "https://repo.acovia.net/resources/icon/acovia/acovia-hexagon.svg",
+  "favicon": "https://repo.acovia.net/resources/icon/acovia/acovia-hexagon-32.png",
   "appearance": "dark",
   "nav": [
     {
