@@ -1,6 +1,6 @@
 # acovia-website
 
-Acovia 软件与工具站点。首页是工作室页，Acovia MC 服务器和开发文档位于 `/mc` 下。
+Acovia 小工作室站点。首页是工作室页，Acovia MC 服务器和开发文档位于 `/mc` 下。
 
 首页与 `/mc` 服务器页保留独立布局。样式拆成共享基础（`public/assets/base.css`）、工作室页（`public/assets/studio.css`）与服务器页（`public/mc/acovia.css`），配色沿用 docs-go 的深色体系。
 

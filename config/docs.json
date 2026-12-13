@@ -1,6 +1,6 @@
 {
   "title": "Acovia",
-  "description": "Acovia：简单、实用的软件与工具。",
+  "description": "Acovia 是一个小工作室，构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器。",
   "lang": "zh-CN",
   "src_dir": "docs",
   "out_dir": "dist",

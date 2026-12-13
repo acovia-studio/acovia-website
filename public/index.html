@@ -5,11 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Acovia | 软件与工具</title>
-  <meta name="description" content="Acovia 做简单、实用的软件与工具，把 GNU 理念带到每个角落。">
+  <title>Acovia | 小工作室</title>
+  <meta name="description" content="Acovia 是一个小工作室，构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器。">
   <meta name="theme-color" content="#101010">
-  <meta property="og:title" content="Acovia · 软件与工具">
-  <meta property="og:description" content="简单、实用的软件与工具">
+  <meta property="og:title" content="Acovia · 小工作室">
+  <meta property="og:description" content="构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://acovia.net/">
   <meta property="og:image" content="https://repo.acovia.net/resources/icon/acovia/acovia-hexagon-1024.png">
@@ -74,38 +74,30 @@
 
     <main id="main">
       <section class="hero">
-        <p class="eyebrow">SOFTWARE · TOOLS · MINECRAFT</p>
+        <p class="eyebrow">SMALL STUDIO · SOFTWARE · MINECRAFT</p>
         <h1>Acovia</h1>
-        <p class="lead">做简单、实用的软件与工具。<br>把 GNU 理念带到每个角落。</p>
+        <p class="lead">Acovia 是一个小工作室，构建简洁且实用的小型工具，<br>同时运营着一个 Minecraft 服务器。</p>
 
         <div class="actions">
           <a class="button button-primary" href="#projects">查看项目</a>
           <a class="button" href="https://github.com/acovia-studio/" target="_blank" rel="noopener">GitHub</a>
         </div>
 
-        <p class="meta">Software · Tools · Minecraft</p>
+        <p class="meta">Small studio · Software · Minecraft</p>
       </section>
 
       <section class="project" id="projects" aria-labelledby="projects-title">
         <h2 class="section-label" id="projects-title">项目</h2>
-        <a class="project-card" href="/mc">
-          <div class="project-cover">
-            <img src="https://repo.acovia.net/resources/web/webp/acovia-1-640.webp" alt="Acovia MC" width="640"
-              height="360" loading="lazy" decoding="async">
-          </div>
-          <div class="project-body">
+        <div class="project-grid">
+          <a class="project-tile" href="/mc">
             <span class="project-kicker">MINECRAFT SERVER</span>
             <h3>Acovia MC</h3>
-            <p>原版中世纪生存服务器。正版验证，公开存档，长期维护。</p>
-            <span class="project-link">查看服务器 →</span>
-          </div>
-        </a>
-
-        <div class="project-grid">
+            <p>原版中世纪生存服务器。正版验证，公开存档。</p>
+          </a>
           <a class="project-tile" href="https://github.com/acovia-studio/nekovia" target="_blank" rel="noopener">
             <span class="project-kicker">GO · MINECRAFT PROXY</span>
             <h3>nekovia</h3>
-            <p>轻量的 Minecraft Java 服务器组反向代理，Velocity 风格。</p>
+            <p>一个简单的 Minecraft Java 服务器组反向代理，用 Go 写。</p>
           </a>
           <a class="project-tile" href="https://github.com/acovia-studio/mc-saver" target="_blank" rel="noopener">
             <span class="project-kicker">GO · BACKUP</span>
@@ -125,19 +117,15 @@
         </div>
       </section>
 
-      <section class="links" aria-label="页面入口">
-        <a class="link-row" href="/mc/docs">
+      <section class="links" aria-label="链接">
+        <h2 class="section-label">链接</h2>
+        <a class="link-row" href="https://repo.acovia.net/" target="_blank" rel="noopener">
           <span class="num">01</span>
-          <span class="link-text"><strong>Acovia MC 开发文档</strong><small>数据包 API 与维护手册</small></span>
-          <span class="arrow">→</span>
-        </a>
-        <a class="link-row" href="/mc/changelog">
-          <span class="num">02</span>
-          <span class="link-text"><strong>更新日志</strong><small>服务器最近发生的事</small></span>
-          <span class="arrow">→</span>
+          <span class="link-text"><strong>Acovia 仓库</strong><small>数据包、存档与资源</small></span>
+          <span class="arrow">↗</span>
         </a>
         <a class="link-row" href="https://github.com/acovia-studio/" target="_blank" rel="noopener">
-          <span class="num">03</span>
+          <span class="num">02</span>
           <span class="link-text"><strong>GitHub</strong><small>acovia-studio</small></span>
           <span class="arrow">↗</span>
         </a>
@@ -146,17 +134,12 @@
           <span class="link-text"><strong>Bilibili</strong><small>视频与更新</small></span>
           <span class="arrow">↗</span>
         </a>
-        <a class="link-row" href="https://qm.qq.com/q/5xdg6qn8nS" target="_blank" rel="noopener">
-          <span class="num">05</span>
-          <span class="link-text"><strong>加入群聊</strong><small>QQ 群</small></span>
-          <span class="arrow">↗</span>
-        </a>
       </section>
 
       <section class="fri-links" aria-label="友情链接">
         <h2>友链</h2>
         <a class="link-row" href="https://mc.potg.org" target="_blank" rel="noopener">
-          <span class="num">06</span>
+          <span class="num">05</span>
           <span class="link-text"><strong>POTG 服务器</strong><small>友情链接: 一个现代化的 MC 服务器</small></span>
           <span class="arrow">↗</span>
         </a>
@@ -164,10 +147,9 @@
     </main>
 
     <footer class="site-footer">
-      <span>© 2026 Acovia · 软件与工具</span>
+      <span>© 2026 Acovia · 小工作室</span>
       <span>使用 <a href="https://github.com/fovlin/docs-go">docs-go</a> 构建</span>
       <span>鲁ICP备 2025208075 号</span>
-      <span>本页面由 @晨焰 整理</span>
     </footer>
 
   </div>
