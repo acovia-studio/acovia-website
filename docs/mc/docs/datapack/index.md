@@ -56,7 +56,7 @@ acovia-core/
         enchantment/curse.json  诅咒附魔标签
 ```
 
-`worldgen/feature/` 是历史遗留的重复定义，不参与加载。实际生效的是 `configured_feature/` 与 `placed_feature/`；清理前先确认没有脚本引用，见[世界生成](/develop/datapack/worldgen)。
+`worldgen/feature/` 是历史遗留的重复定义，不参与加载。实际生效的是 `configured_feature/` 与 `placed_feature/`；清理前先确认没有脚本引用，见[世界生成](/mc/docs/datapack/worldgen)。
 
 ## 加载与调度
 
@@ -81,7 +81,7 @@ function acovia:item/arm_control_panel
 
 1. `load` 创建唯一持久计分板目标 `command_poi`（`trigger` 类型）并启用。
 2. 两个 `cycle/` 函数在加载时各执行一次；每个函数在开头清除自身调度并重新排期，因此重复执行 `load` 不会留下重复任务。
-3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界不会传送，而是触发边界伤害，见[多维度](/develop/datapack/dimensions#边界与保护)。
+3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界不会传送，而是触发边界伤害，见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
 4. `job/setup` 创建职业队伍与聊天前缀。
 5. `item/arm_control_panel` 恢复重启或重载时残留的 temp 面板。
 
@@ -90,7 +90,7 @@ function acovia:item/arm_control_panel
 | `acovia:cycle/20t` | 20 tick | 将无 `welcome_to_acovia` 的玩家维持在访客模式 |
 | `acovia:cycle/reset_triggers` | 1200 tick | 兜底撤回物品钩子与 tick 监听进度 |
 
-调度细节与各函数的行为见[内置函数](/develop/datapack/functions)。
+调度细节与各函数的行为见[内置函数](/mc/docs/datapack/functions)。
 
 ## 准入模型
 
@@ -116,7 +116,7 @@ function acovia:item/arm_control_panel
 
 1. 未持有 `welcome_to_acovia` 的玩家会被维持在冒险模式，并由 actionbar 持续提示其未加入。
 2. `welcome_to_acovia` 只能由 `hook/advancement/join_acovia` 或管理命令授予，正常运行时不撤回。
-3. 邀请函由 `acovia:get/invitation` 发放，物品定义见[物品与配方](/develop/datapack/items)。
+3. 邀请函由 `acovia:get/invitation` 发放，物品定义见[物品与配方](/mc/docs/datapack/items)。
 4. 访客模式的复查间隔为 20 tick；正式加入由邀请函奖励函数立即切换生存模式，不受该间隔影响。
 
 ::: note
@@ -136,7 +136,7 @@ function acovia:item/arm_control_panel
 | 73 | 离开职业 |
 | 96 / 97 | 切换到 Kasomi / 登录服 |
 
-进入具体处理函数后，先由 `poi_command/reserved_state` 把分数复位为 1 或 2；未匹配任何编码时，分发末尾也会复位，避免监听器重复触发。完整编码与流程见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
+进入具体处理函数后，先由 `poi_command/reserved_state` 把分数复位为 1 或 2；未匹配任何编码时，分发末尾也会复位，避免监听器重复触发。完整编码与流程见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)。
 
 ## 标识符与版本
 
@@ -160,5 +160,5 @@ function acovia:item/arm_control_panel
 
 1. 修改标识符、默认值、价格或数量时，必须同时更新所有引用它的进度、判据、附魔、函数、对话框与文档。
 2. 新增或重命名的维度、函数、附魔、配方与职业编码，必须同步到开发文档与更新日志。
-3. 发布前必须在测试存档中验证准入、物品、附魔、商店、职业、控制面板、边界与维度；发布流程见[发布与版本](/develop/guide/release)。
-4. 涉及存档的操作必须先按[备份](/develop/maintain-save/backup)保留副本。
+3. 发布前必须在测试存档中验证准入、物品、附魔、商店、职业、控制面板、边界与维度；发布流程见[发布与版本](/mc/docs/guide/release)。
+4. 涉及存档的操作必须先按[备份](/mc/docs/maintain-save/backup)保留副本。

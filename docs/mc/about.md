@@ -1,6 +1,6 @@
-# 服务器介绍
+# Acovia MC 服务器介绍
 
-Acovia 是一个以原版生存为核心、中世纪风格为视觉基调的 Minecraft 服务器。服务器的一切内容对外开放，包括[世界存档](https://repo.acovia.net/resources/vmcs/)。玩法细节见[服务器玩法](/server/gameplay)。
+Acovia MC 是一个以原版生存为核心、中世纪风格为视觉基调的 Minecraft 服务器。服务器的一切内容对外开放，包括[世界存档](https://repo.acovia.net/resources/vmcs/)。玩法细节见[服务器玩法](/mc/gameplay)。
 
 ## 服务器信息
 

@@ -102,6 +102,6 @@
 4. 重启服务器。世界生成数据在世界加载时注册；`/reload` 不保证重新加载生成器。
 5. 在新生成的区块中验证。已生成的区块不会改变。
 6. 使用 `/place feature acovia:<id>` 可在当前位置单独测试地物。
-7. 按[备份](/develop/maintain-save/backup)保留存档，并按[区域迁移](/develop/maintain-save/region-migration)处理需要保留的旧地形。
+7. 按[备份](/mc/docs/maintain-save/backup)保留存档，并按[区域迁移](/mc/docs/maintain-save/region-migration)处理需要保留的旧地形。
 
-修改群系或地物后，旧区块仍保持原样；只有新生成的区块使用新设置。换种子只影响尚未生成的区块，不会重写旧区块；若需要让旧区域也使用新地形，必须删除或替换旧区域文件，或按[区域迁移](/develop/maintain-save/region-migration)处理。无法通过 `/reload` 完成。
+修改群系或地物后，旧区块仍保持原样；只有新生成的区块使用新设置。换种子只影响尚未生成的区块，不会重写旧区块；若需要让旧区域也使用新地形，必须删除或替换旧区域文件，或按[区域迁移](/mc/docs/maintain-save/region-migration)处理。无法通过 `/reload` 完成。

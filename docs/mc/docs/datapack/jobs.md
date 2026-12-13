@@ -137,7 +137,7 @@ execute if entity @s[advancements={acovia:welcome_to_acovia=true}] run gamemode 
 3. 新建 `poi_command/select_<name>.mcfunction`，依次调用 `reserved_state`、`job/set/<name>` 与 `job_selected` 对话框。
 4. 在 `job/leave` 中加入对应队伍。
 5. 在 `hook/advancement/trigger_command_poi` 中分配新编码，并在 `job_select` 中添加按钮。
-6. 更新本页、[控制面板](/develop/datapack/control-panel)与更新日志。
+6. 更新本页、[控制面板](/mc/docs/datapack/control-panel)与更新日志。
 
 编码 1、2 是保留值，不得分配给职业。`0`、`64–73`、`96–97` 已占用；新职业使用 `74–95`，新功能使用各自区段（`3–31` 状态、`32–63` 控制面板保留、`98–127` 传送保留），不要直接占用保留区。
 

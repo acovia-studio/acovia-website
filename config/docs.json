@@ -1,6 +1,6 @@
 {
   "title": "Acovia",
-  "description": "原版中世纪风格 Minecraft 服务器",
+  "description": "Acovia：简单、实用的软件与工具。",
   "lang": "zh-CN",
   "src_dir": "docs",
   "out_dir": "dist",
@@ -18,20 +18,19 @@
       "link": "/"
     },
     {
-      "text": "服务器",
-      "link": "/server",
-      "active_match": "/server"
+      "text": "Acovia MC",
+      "link": "/mc"
     },
     {
       "text": "开发文档",
-      "link": "/develop",
-      "active_match": "/develop"
+      "link": "/mc/docs",
+      "active_match": "/mc/docs"
     }
   ],
   "social_links": [
     {
       "icon": "github",
-      "link": "https://github.com/acovia-studio/acovia-website",
+      "link": "https://github.com/acovia-studio/",
       "label": "GitHub"
     },
     {

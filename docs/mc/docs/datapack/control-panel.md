@@ -91,7 +91,7 @@ item modify entity @a weapon.* acovia:rearm_control_panel
 | Jobs | `show_dialog` | `acovia:job_select` |
 | Switch Server | `show_dialog` | `acovia:server_select` |
 
-两个子菜单的 `exit_action` 都返回 `acovia:menu`。菜单的具体跳转与 `command_poi` 协议见[职业与菜单](/develop/datapack/jobs)。
+两个子菜单的 `exit_action` 都返回 `acovia:menu`。菜单的具体跳转与 `command_poi` 协议见[职业与菜单](/mc/docs/datapack/jobs)。
 
 `server_select` 提供两个按钮：
 
@@ -116,7 +116,7 @@ item modify entity @a weapon.* acovia:rearm_control_panel
 2. `custom_data` 的两个键是接口：`acovia:control_panel` 表示可用状态，`acovia:control_panel_temp` 表示待重新武装状态。不得复用或重命名。
 3. `consumable`、`use_remainder` 与 `item_hook/rearm_control_panel` 共同构成使用循环，缺一不可。删除 `use_remainder` 会使面板使用后消失；删除触发器会使 temp 物品永久保留。
 4. `rearm_control_panel` 只应在 `inventory_changed` 上触发；`reset_triggers` 不撤回该进度，因为它需要持续监听背包变化。
-5. 修改对话框时，按钮的 `command` 必须与 `command_poi` 协议中的编码一致，见[职业与菜单](/develop/datapack/jobs)。
+5. 修改对话框时，按钮的 `command` 必须与 `command_poi` 协议中的编码一致，见[职业与菜单](/mc/docs/datapack/jobs)。
 
 ## 验证
 

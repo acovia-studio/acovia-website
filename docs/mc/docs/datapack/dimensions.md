@@ -129,7 +129,7 @@ execute in minecraft:overworld run worldborder set 8182
 
 ## 删除与重命名
 
-删除维度时，必须首先移除 `dimension` 与 `dimension_type` 文件，再处理世界目录中的 `dimensions/acovia/<标识符>/`。该目录不会自动删除，其中包含区块、实体、兴趣点与维度数据。删除前应确认没有玩家位于该维度，并按[备份](/develop/maintain-save/backup)保留存档。
+删除维度时，必须首先移除 `dimension` 与 `dimension_type` 文件，再处理世界目录中的 `dimensions/acovia/<标识符>/`。该目录不会自动删除，其中包含区块、实体、兴趣点与维度数据。删除前应确认没有玩家位于该维度，并按[备份](/mc/docs/maintain-save/backup)保留存档。
 
 重命名维度等于更换标识符。世界目录、数据包引用、传送函数、备份规则与文档必须同步修改。旧标识符的目录不会自动迁移。曾使用的标识符不应再分配给其他维度，以免旧数据被误读。
 
@@ -137,6 +137,6 @@ execute in minecraft:overworld run worldborder set 8182
 
 每个维度在 `dimensions/<命名空间>/<标识符>/` 下拥有独立的 `region/`、`entities/`、`poi/` 与 `data/`。`data/minecraft/` 中保存该维度的世界边界、区块标签与袭击状态。
 
-新增或修改维度生成器后，已生成的区块不会改变。新设置只影响尚未生成的区块。需要更换地形时，按[区域迁移](/develop/maintain-save/region-migration)处理，并先完成备份。
+新增或修改维度生成器后，已生成的区块不会改变。新设置只影响尚未生成的区块。需要更换地形时，按[区域迁移](/mc/docs/maintain-save/region-migration)处理，并先完成备份。
 
 自定义维度是否执行 `DataVersion` 检查与升级，需按目标版本确认；保守做法是先在原版维度完成升级，再把区域文件移入自定义维度。

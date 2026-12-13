@@ -88,7 +88,7 @@
 | 越界后持续掉血 | 玩家位于 `is_beyond_border` 的两个允许区之外 | 属预期行为；`location` 每 20 tick 重复触发，检查坐标与判据 |
 | 越界后没有提示或伤害 | `tick_listener/beyond_border` 未触发，或判据不匹配 | 检查 `is_beyond_border` 与玩家坐标、维度 |
 | 跨服传送失败 | 目标地址或端口错误、`function-permission-level` 不足、接收服未开启 `accepts-transfers`，或客户端不支持 `/transfer` | 检查 `transfer/login`、`transfer/kasomi`、`server.properties` 与目标服配置 |
-| 世界生成没有变化 | 已生成的区块不随数据包修改而改变 | 在新区块中验证，或按[区域迁移](/develop/maintain-save/region-migration)处理 |
+| 世界生成没有变化 | 已生成的区块不随数据包修改而改变 | 在新区块中验证，或按[区域迁移](/mc/docs/maintain-save/region-migration)处理 |
 
 ## 发布前检查
 
@@ -104,4 +104,4 @@
 10. 三种附魔可附加，效果与商店价格一致。
 11. 商店交易在村民旁执行后完整出现。
 12. 新生成的区块使用预期群系与地物。
-13. 按[备份](/develop/maintain-save/backup)完成生产存档备份。
+13. 按[备份](/mc/docs/maintain-save/backup)完成生产存档备份。

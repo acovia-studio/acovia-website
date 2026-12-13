@@ -51,7 +51,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 
 `tick_listener/beyond_border` 使用 `minecraft:location` 触发器，条件为判据 `acovia:is_beyond_border`。`location` 每 20 tick 触发一次；只要玩家仍在越界区域，奖励函数撤回后下一周期会再次触发，因此会持续掉血，与是否移动无关。
 
-奖励函数 `hook/advancement/border_tip` 先撤回进度，再显示 actionbar 并调用 `hook/border_damage`。伤害为 2 点魔法伤害，并生成粒子。判定与豁免区域见[多维度](/develop/datapack/dimensions#边界与保护)。
+奖励函数 `hook/advancement/border_tip` 先撤回进度，再显示 actionbar 并调用 `hook/border_damage`。伤害为 2 点魔法伤害，并生成粒子。判定与豁免区域见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
 
 ### trigger_command_poi
 
@@ -73,7 +73,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 }
 ```
 
-奖励函数撤回进度、重新启用 trigger，并按分数分发到 `poi_command/*`。具体处理函数先复位分数；未匹配任何编码时，分发末尾也会把分数复位为 1 或 2。编码与流程见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
+奖励函数撤回进度、重新启用 trigger，并按分数分发到 `poi_command/*`。具体处理函数先复位分数；未匹配任何编码时，分发末尾也会把分数复位为 1 或 2。编码与流程见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)。
 
 ## 判据
 
@@ -85,7 +85,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 
 `is_beyond_border` 由两个条件合成：维度为 `minecraft:overworld`，且位置不落在上述两个允许区域内。中央允许区为 `x,z ∈ [-512, 512]` 的主城与建造范围，含端点共 1025 格宽；东侧允许区为 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 的狭长保留区。两个区域都在判据中显式放行。
 
-`has_permission` 只检查物品组件，不检查玩家权限组。任何带有相同组件的成书均可通过判定，因此只适用于受控环境。判据要求标题为 `The book of Niravos`，而当前配方生成 `The Book Of Niravos`，两者大小写不一致，详见[物品与配方](/develop/datapack/items#权限令牌)。
+`has_permission` 只检查物品组件，不检查玩家权限组。任何带有相同组件的成书均可通过判定，因此只适用于受控环境。判据要求标题为 `The book of Niravos`，而当前配方生成 `The Book Of Niravos`，两者大小写不一致，详见[物品与配方](/mc/docs/datapack/items#权限令牌)。
 
 `item_is_empty` 的判据为 `entity_properties.slots: {}`，当前未被任何进度或函数引用。该判据不对物品作实际约束，不应作为空槽检查使用；如果后续没有用途，建议删除该文件。
 
@@ -108,4 +108,4 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 4. 触发条件依赖物品组件时使用 `custom_data`，不得依赖显示名称；`custom_data` 的键必须与配方一致。
 5. 在 `cycle/reset_triggers` 中加入兜底撤回，除非该进度需要持续监听（如 `rearm_control_panel`）。
 6. 在测试存档中验证首次触发、重复触发与重新进入后的状态。
-7. 更新本页与[更新日志](/server/changelog)。
+7. 更新本页与[更新日志](/mc/changelog)。

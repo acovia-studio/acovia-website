@@ -1,28 +1,20 @@
-@font-face {
-  font-family: "TsangerYuYangT";
-  src: url("https://repo.acovia.net/resources/fonts/TsangerYuYangT.ttf");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
   --bg: #101010;
   --surface: #171717;
   --surface-2: #1e1e1e;
-  --text: #e9e9e9;
-  --muted: #a3a3a3;
-  --faint: #777c84;
-  --accent: #6cb0e0;
-  --accent-hover: #8cc4ea;
+  --text: #efefef;
+  --muted: #cfcfcf;
+  --faint: #afafaf;
+  --accent: #00488f;
+  --accent-hover: #0058bf;
   --accent-soft: rgba(108, 176, 224, 0.12);
-  --on-accent: #0b1a26;
+  --on-accent: #ffffff;
   --selection-bg: rgba(108, 176, 224, 0.31);
   --line: #2b2b2b;
   --line-strong: #3d3d3d;
-  --serif: "TsangerYuYangT", "仓耳渔阳体", "Noto Serif SC", "Songti SC", serif;
-  --sans: "TsangerYuYangT", "仓耳渔阳体", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --serif: "Noto Serif SC", "Songti SC", serif;
+  --sans: "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -80,7 +72,7 @@ a { color: inherit; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   text-decoration: none;
   font-family: var(--serif);
   font-size: 0.95rem;
@@ -101,6 +93,7 @@ a { color: inherit; }
   transition: color 0.2s ease;
 }
 .site-nav a:hover { color: var(--text); }
+.site-nav a[aria-current="page"] { color: var(--text); }
 
 main {
   max-width: 960px;
@@ -115,7 +108,7 @@ main {
 
 .eyebrow {
   margin: 0 0 18px;
-  color: var(--accent);
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 0.62rem;
   letter-spacing: 0.22em;
@@ -200,10 +193,13 @@ main {
   animation: rise 0.7s 0.3s ease both;
 }
 
-.fri-links {
-  padding: 42px 0px;
-  max-width: 960px;
-  animation: rise 0.7s 0.42s ease both;
+.section-label {
+  margin: 0 0 16px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
 }
 
 .link-row {
@@ -303,100 +299,6 @@ html.js.is-ready .loader {
   .loader-dot { animation: none; }
 }
 
-/* ---------- 胶片 ---------- */
-.reel {
-  --frame-gap: 12px;
-  --frame-w: clamp(240px, calc((min(100vw, 960px) - 24px) / 3), 312px);
-  --reel-count: 5; /* 每行图片数，决定错位节奏与行程长度 */
-  --reel-travel: calc(var(--reel-count) * (var(--frame-w) + var(--frame-gap)));
-  margin-top: 84px;
-  animation: rise 0.7s 0.36s ease both;
-}
-
-.reel-label {
-  margin: 0 0 16px;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-}
-
-.reel-window {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-}
-
-/* 一行内的画面叠在同一个网格单元里，各自决定自己的位置，不共用一条轨道 */
-.reel-row {
-  --reel-duration: 54s;
-  position: relative;
-  display: grid;
-  grid-template-columns: 100%;
-  container-type: inline-size; /* 供 reel-flow 里的 100cqw 取行宽 */
-  padding: 22px 0;
-  background: var(--surface-2);
-}
-
-.reel-row + .reel-row { margin-top: 10px; }
-
-.reel-row::before,
-.reel-row::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 10px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10'%3E%3Crect width='12' height='10' rx='2.5' fill='%23808080'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 28px 10px;
-  pointer-events: none;
-}
-.reel-row::before { top: 5px; }
-.reel-row::after { bottom: 5px; }
-
-/* 每张图独立走完 --reel-count 个身位；行程两端都在窗口外，循环点因此看不见 */
-.reel-frame {
-  --i: 0;
-  grid-area: 1 / 1;
-  width: var(--frame-w);
-  margin: 0;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  animation: reel-flow var(--reel-duration) linear infinite;
-  /* 第一张走在最前，后面的依次排到它右边 */
-  animation-delay: calc((var(--reel-count) - 1 - var(--i)) / var(--reel-count) * var(--reel-duration) * -1);
-}
-
-.reel-frame:nth-child(2) { --i: 1; }
-.reel-frame:nth-child(3) { --i: 2; }
-.reel-frame:nth-child(4) { --i: 3; }
-.reel-frame:nth-child(5) { --i: 4; }
-
-.reel-row--reverse { --reel-duration: 66s; }
-.reel-row--reverse .reel-frame {
-  animation-direction: reverse;
-  /* 反向播放时相位改用正序，首张才能仍在最左 */
-  animation-delay: calc(var(--i) / var(--reel-count) * var(--reel-duration) * -1);
-}
-
-.reel-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 从窗口右侧外走到左侧外，一次循环刚好走完 --reel-count 个身位 */
-@keyframes reel-flow {
-  from { transform: translateX(100cqw); }
-  to { transform: translateX(calc(100cqw - var(--reel-travel))); }
-}
-
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -441,21 +343,12 @@ html.js.is-ready .loader {
   .hero { padding-top: 64px; }
   .actions { flex-direction: column; align-items: stretch; }
   .button { width: 100%; }
-  .link-row { --link-cols: 36px 1fr 18px; gap: 10px; }
+  .link-row { --link-cols: 36px 1fr 18px; gap: 8px; }
   .site-footer { margin-top: 72px; padding: 20px 20px 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reel-row {
-    display: flex;
-    gap: var(--frame-gap);
-    overflow-x: auto;
-  }
-  .reel-frame {
-    flex: none;
-    animation: none;
-  }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;

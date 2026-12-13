@@ -107,7 +107,7 @@ Make Way Rod 的配方直接写入 `acovia:make_way: 1`，因此无需附魔台�
 | Makeway | 4 绿宝石 + 1 钻石 | 1 本 | 256 |
 | Explode | 4 绿宝石 + 1 钻石 | 1 本 | 256 |
 
-自定义附魔书直接出售，不再要求魔导书作为底物。修改价格、数量或 `maxUses` 时，必须同时更新 `magic_book_store`、[内置函数](/develop/datapack/functions)、[物品与配方](/develop/datapack/items)与[服务器玩法](/server/gameplay)。
+自定义附魔书直接出售，不再要求魔导书作为底物。修改价格、数量或 `maxUses` 时，必须同时更新 `magic_book_store`、[内置函数](/mc/docs/datapack/functions)、[物品与配方](/mc/docs/datapack/items)与[服务器玩法](/mc/gameplay)。
 
 ## 扩展约束
 

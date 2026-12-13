@@ -45,7 +45,7 @@ function acovia:item/arm_control_panel
 
 1. `load` 创建 `command_poi` 触发器目标并启用；目标已存在时 `scoreboard objectives add` 静默失败，不影响后续命令。
 2. 两个 `cycle/` 函数在加载时各执行一次，并在函数内部清除旧调度后重新排期。
-3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界后的行为由 `advancement/tick_listener/beyond_border` 处理，不是传送，见[多维度](/develop/datapack/dimensions#边界与保护)。
+3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界后的行为由 `advancement/tick_listener/beyond_border` 处理，不是传送，见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
 4. `job/setup` 创建职业队伍并设置聊天前缀。已存在的队伍与成员不受影响。
 5. `item/arm_control_panel` 把背包、主手与副手中残留的 `acovia:control_panel_temp` 恢复为 armed 物品，覆盖重启或重载中断的重新武装。
 6. `load` 不重置职业成员、进度或成员身份。
@@ -96,7 +96,7 @@ gamemode survival @s
 loot give @s loot acovia:item/starter_kit
 ```
 
-礼包的槽位与内容见[物品与配方](/develop/datapack/items#新手礼包)。该函数是 `welcome_to_acovia` 的奖励函数，每次授予进度时执行一次；正常流程中该进度只授予一次。
+礼包的槽位与内容见[物品与配方](/mc/docs/datapack/items#新手礼包)。该函数是 `welcome_to_acovia` 的奖励函数，每次授予进度时执行一次；正常流程中该进度只授予一次。
 
 ## 进度钩子
 
@@ -116,7 +116,7 @@ loot give @s loot acovia:item/starter_kit
 
 `border_tip` 显示 `You have exceeded the data-protected region!`（你已超出受保护区域！），并以 `execute as @s at @s` 调用 `border_damage`。该进度被撤回后，`location` 每 20 tick 会再次触发，形成持续的边界伤害。
 
-`trigger_command_poi` 的分发改见[职业与菜单](/develop/datapack/jobs#command-poi-协议)；控制面板的重新武装流程见[控制面板](/develop/datapack/control-panel)。
+`trigger_command_poi` 的分发改见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)；控制面板的重新武装流程见[控制面板](/mc/docs/datapack/control-panel)。
 
 ## 职业函数
 
@@ -126,7 +126,7 @@ loot give @s loot acovia:item/starter_kit
 | `acovia:job/set/<name>` | 加入对应队伍，发送选择提示与音效 |
 | `acovia:job/leave` | 依次检查 9 个队伍，离开命中的第一个 |
 
-队伍、编码与选择流程见[职业与菜单](/develop/datapack/jobs)。
+队伍、编码与选择流程见[职业与菜单](/mc/docs/datapack/jobs)。
 
 ## 控制面板函数
 
@@ -135,7 +135,7 @@ loot give @s loot acovia:item/starter_kit
 | `acovia:item/arm_control_panel` | 对 `container.*` 与 `weapon.*` 执行 `acovia:rearm_control_panel` |
 | `acovia:item/give_control_panel` | 通过 `loot_table/item/control_panel` 发放一个 armed 面板 |
 
-物品组件、使用与重新武装流程见[控制面板](/develop/datapack/control-panel)。
+物品组件、使用与重新武装流程见[控制面板](/mc/docs/datapack/control-panel)。
 
 ## command_poi 分发
 
@@ -148,7 +148,7 @@ loot give @s loot acovia:item/starter_kit
 | `poi_command/switch_to_kasomi` | 96 | 复位分数、调用 `transfer/kasomi` |
 | `poi_command/switch_to_login` | 97 | 复位分数、调用 `transfer/login` |
 
-编码与监听机制见[职业与菜单](/develop/datapack/jobs#command-poi-协议)。
+编码与监听机制见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)。
 
 ## 商店写入
 

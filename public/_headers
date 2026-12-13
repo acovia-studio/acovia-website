@@ -1,7 +1,13 @@
-/assets/acovia.css
+/assets/base.css
   Cache-Control: public, max-age=0, must-revalidate
 
-/assets/acovia.js
+/assets/studio.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mc/acovia.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mc/acovia.js
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/style.css

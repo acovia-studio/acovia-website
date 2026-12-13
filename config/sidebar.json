@@ -1,95 +1,99 @@
 {
-  "/server": [
+  "/mc": [
     {
-      "text": "Acovia",
+      "text": "Acovia MC",
       "items": [
         {
+          "text": "服务器首页",
+          "link": "/mc"
+        },
+        {
           "text": "服务器介绍",
-          "link": "/server"
+          "link": "/mc/about"
         },
         {
           "text": "服务器玩法",
-          "link": "/server/gameplay"
+          "link": "/mc/gameplay"
         },
         {
           "text": "更新日志",
-          "link": "/server/changelog"
+          "link": "/mc/changelog"
         }
       ]
     }
   ],
-  "/develop": [
+  "/mc/docs": [
     {
-      "text": "开发文档",
-      "link": "/develop"
+      "text": "Acovia MC 开发文档",
+      "link": "/mc/docs"
     },
     {
       "text": "数据包 API",
-      "link": "/develop/datapack",
+      "link": "/mc/docs/datapack",
       "items": [
         {
           "text": "物品与配方",
-          "link": "/develop/datapack/items"
+          "link": "/mc/docs/datapack/items"
         },
         {
           "text": "附魔",
-          "link": "/develop/datapack/enchantments"
+          "link": "/mc/docs/datapack/enchantments"
         },
         {
           "text": "多维度",
-          "link": "/develop/datapack/dimensions"
+          "link": "/mc/docs/datapack/dimensions"
         },
         {
           "text": "世界生成",
-          "link": "/develop/datapack/worldgen"
+          "link": "/mc/docs/datapack/worldgen"
         },
         {
           "text": "进度与判据",
-          "link": "/develop/datapack/advancements"
+          "link": "/mc/docs/datapack/advancements"
         },
         {
           "text": "内置函数",
-          "link": "/develop/datapack/functions"
+          "link": "/mc/docs/datapack/functions"
         },
         {
           "text": "控制面板",
-          "link": "/develop/datapack/control-panel"
+          "link": "/mc/docs/datapack/control-panel"
         },
         {
           "text": "职业与菜单",
-          "link": "/develop/datapack/jobs"
+          "link": "/mc/docs/datapack/jobs"
         }
       ]
     },
     {
       "text": "开发指南",
-      "link": "/develop/guide",
+      "link": "/mc/docs/guide",
       "items": [
         {
           "text": "本地开发与调试",
-          "link": "/develop/guide/dev"
+          "link": "/mc/docs/guide/dev"
         },
         {
           "text": "发布与版本",
-          "link": "/develop/guide/release"
+          "link": "/mc/docs/guide/release"
         }
       ]
     },
     {
       "text": "维护文档",
-      "link": "/develop/maintain-save",
+      "link": "/mc/docs/maintain-save",
       "items": [
         {
           "text": "存档备份",
-          "link": "/develop/maintain-save/backup"
+          "link": "/mc/docs/maintain-save/backup"
         },
         {
           "text": "区域迁移",
-          "link": "/develop/maintain-save/region-migration"
+          "link": "/mc/docs/maintain-save/region-migration"
         },
         {
           "text": "管理员模式",
-          "link": "/develop/maintain-save/admin-mode"
+          "link": "/mc/docs/maintain-save/admin-mode"
         }
       ]
     }

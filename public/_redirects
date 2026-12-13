@@ -1,7 +1,15 @@
 # 旧 VitePress 地址
-/acovia-server/acovia /server 301
-/acovia-server/new /server/changelog 301
-/acovia-server/* /server 301
+/acovia-server/acovia /mc 301
+/acovia-server/new /mc/changelog 301
+/acovia-server/* /mc 301
 /welcome / 301
-/gameplay /server/gameplay 301
-/changelog /server/changelog 301
+/gameplay /mc/gameplay 301
+/changelog /mc/changelog 301
+
+# 旧站点结构
+/server /mc/about 301
+/server/gameplay /mc/gameplay 301
+/server/changelog /mc/changelog 301
+/server/* /mc/about 301
+/develop /mc/docs 301
+/develop/* /mc/docs/:splat 301
