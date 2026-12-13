@@ -46,7 +46,7 @@
 }
 
 .project-kicker {
-  color: var(--accent);
+  color: var(--link);
   font-family: var(--mono);
   font-size: 0.62rem;
   letter-spacing: 0.16em;
@@ -64,7 +64,7 @@
 
 .project-link {
   margin-top: 20px;
-  color: var(--accent);
+  color: var(--link);
   font-size: 0.82rem;
 }
 
