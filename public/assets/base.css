@@ -18,7 +18,7 @@
   --on-accent: #1a0d00;
   --selection-bg: #ffaa5533;
   --line: #2a221a;
-  --line-strong: #382c20;
+  --line-strong: #8f8880;
   --radius: 12px;
   --radius-md: 12px;
   --radius-sm: 12px;
@@ -373,10 +373,12 @@ main {
   background: var(--surface);
   backdrop-filter: blur(3px);
   text-decoration: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease transform 0.5s;
 }
 .project-tile:hover {
   border-color: var(--line-strong);
+  transform: scale(1.015);
+  transition border-color 0.2s, transform 0.45s;
 }
 
 .project-kicker {
