@@ -1,7 +1,7 @@
 /assets/base.css
   Cache-Control: public, max-age=0, must-revalidate
 
-/assets/studio.css
+/assets/acovia-hexagon.svg
   Cache-Control: public, max-age=0, must-revalidate
 
 /mc/acovia.css
@@ -11,4 +11,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/style.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/theme.css
   Cache-Control: public, max-age=0, must-revalidate

@@ -7,15 +7,14 @@
   <meta name="color-scheme" content="dark">
   <title>Acovia | 小工作室</title>
   <meta name="description" content="Acovia 是一个小型工作室，构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器。">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#0f0d0b">
   <meta property="og:title" content="Acovia · 工作室">
   <meta property="og:description" content="构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://acovia.net/">
   <meta property="og:image" content="https://repo.acovia.net/resources/icon/acovia/acovia-hexagon-1024.png">
-  <link rel="icon" href="https://repo.acovia.net/resources/icon/acovia/acovia-hexagon-32.png">
-  <link rel="stylesheet" href="/assets/base.css?v=5">
-  <link rel="stylesheet" href="/assets/studio.css?v=5">
+  <link rel="icon" href="/assets/acovia-hexagon.svg">
+  <link rel="stylesheet" href="/assets/base.css?v=6">
   <script>
     (function () {
       var root = document.documentElement;
@@ -51,7 +50,7 @@
 
 <body>
   <div class="loader" aria-hidden="true">
-    <img src="https://repo.acovia.net/resources/icon/acovia/acovia-hexagon.svg" alt="" width="34" height="34">
+    <img src="/assets/acovia-hexagon.svg" alt="" width="34" height="34">
     <span>Acovia</span>
     <i class="loader-dot"></i>
   </div>
@@ -59,30 +58,44 @@
   <div id="page">
     <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="Acovia 工作室首页">
-        <img src="https://repo.acovia.net/resources/icon/acovia/acovia-hexagon.svg" alt="" width="34" height="34">
-        <span>Acovia</span>
-      </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="/" aria-current="page">首页</a>
-        <a href="/mc">Acovia MC</a>
-        <a href="https://github.com/acovia-studio/" target="_blank" rel="noopener">GitHub</a>
-      </nav>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="Acovia 工作室首页">
+          <img class="brand-logo" src="/assets/acovia-hexagon.svg" alt="" width="24" height="24">
+          <span class="brand-name">Acovia</span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <a class="nav-link active" href="/" aria-current="page">首页</a>
+          <a class="nav-link" href="/mc">Acovia MC</a>
+          <a class="nav-link" href="/mc/docs">开发文档</a>
+        </nav>
+        <div class="topbar-actions">
+          <div class="social-links">
+            <a class="social-link" href="https://github.com/acovia-studio/" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            </a>
+            <a class="social-link" href="https://b23.tv/gOLGiGq" target="_blank" rel="noopener" aria-label="Bilibili" title="Bilibili">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
     </header>
 
     <main id="main">
-      <section class="hero">
-        <p class="eyebrow">SMALL STUDIO · SOFTWARE · MINECRAFT</p>
-        <h1>Acovia</h1>
-        <p class="lead">Acovia 是一个小工作室，构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器。</p>
+      <section class="hero hero--single">
+        <div class="hero-copy">
+          <p class="eyebrow">SMALL STUDIO · SOFTWARE · MINECRAFT</p>
+          <h1>Acovia</h1>
+          <p class="lead">Acovia 是一个小工作室，构建简洁且实用的小型工具，同时运营着一个 Minecraft 服务器。</p>
 
-        <div class="actions">
-          <a class="button button-primary" href="#projects">查看项目</a>
-          <a class="button" href="https://github.com/acovia-studio/" target="_blank" rel="noopener">GitHub</a>
+          <div class="actions">
+            <a class="button button-primary" href="/mc">Play Acovia MC -></a>
+            <a class="button" href="https://github.com/acovia-studio/" target="_blank" rel="noopener">GitHub</a>
+          </div>
+
+          <p class="meta">Small studio · Software · Minecraft</p>
         </div>
-
-        <p class="meta">Small studio · Software · Minecraft</p>
       </section>
 
       <section class="project" id="projects" aria-labelledby="projects-title">
@@ -129,17 +142,13 @@
           <span class="arrow">↗</span>
         </a>
         <a class="link-row" href="https://b23.tv/gOLGiGq" target="_blank" rel="noopener">
-          <span class="num">04</span>
+          <span class="num">03</span>
           <span class="link-text"><strong>Bilibili</strong><small>视频与更新</small></span>
           <span class="arrow">↗</span>
         </a>
-      </section>
-
-      <section class="fri-links" aria-label="友情链接">
-        <h2>友链</h2>
         <a class="link-row" href="https://mc.potg.org" target="_blank" rel="noopener">
-          <span class="num">05</span>
-          <span class="link-text"><strong>POTG 服务器</strong><small>友情链接: 一个现代化的 MC 服务器</small></span>
+          <span class="num">04</span>
+          <span class="link-text"><strong>POTG 服务器</strong><small>友情链接：一个现代化的 MC 服务器</small></span>
           <span class="arrow">↗</span>
         </a>
       </section>
@@ -150,7 +159,6 @@
       <span>使用 <a href="https://github.com/fovlin/docs-go">docs-go</a> 构建</span>
       <span>鲁ICP备 2025208075 号</span>
     </footer>
-
   </div>
 </body>
 

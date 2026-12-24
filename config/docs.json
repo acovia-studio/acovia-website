@@ -5,12 +5,13 @@
   "src_dir": "docs",
   "out_dir": "dist",
   "public_dir": "public",
+  "theme_css": "theme/theme.css",
   "clean_urls": true,
   "site_url": "https://acovia.net",
   "sidebar_file": "config/sidebar.json",
   "sitemap": true,
-  "logo": "https://repo.acovia.net/resources/icon/acovia/acovia-hexagon.svg",
-  "favicon": "https://repo.acovia.net/resources/icon/acovia/acovia-hexagon-32.png",
+  "logo": "/assets/acovia-hexagon.svg",
+  "favicon": "/assets/acovia-hexagon.svg",
   "appearance": "dark",
   "nav": [
     {

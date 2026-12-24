@@ -1,0 +1,102 @@
+:root {
+	--bg-color: #0f0d0b;
+	--bg-image: linear-gradient(#0f0d0b59, #0f0d0bb3), url("https://repo.acovia.net/resources/web/webp/acovia-7.webp");
+	--bg-position: 58% center;
+	--bg: var(--bg-color);
+	--bg-elev: light-dark(#fef6eeeb, #1c1712eb);
+	--surface: light-dark(#f6ece2cf, #1a1612cf);
+	--surface-2: light-dark(#fff7efc7, #d4c4b43f);
+	--line: light-dark(#d9c9b9, #2a221a);
+	--line-strong: light-dark(#ccb49c, #382c20);
+	--ink: light-dark(#1a1612, #f4ece4);
+	--ink-2: light-dark(#4d3e2f, #d0c0b0);
+	--ink-3: light-dark(#7f674f, #a08a74);
+	--accent: #ff8800;
+	--accent-text: light-dark(#b45a00, #ffaa55);
+	--accent-hover: #cc6600;
+	--on-accent: #1a0d00;
+	--success: light-dark(#15803d, #4ade80);
+	--warning: light-dark(#b45309, #fbbf24);
+	--danger: light-dark(#b91c1c, #f87171);
+	--topbar-bg: light-dark(#fef6eed6, #0f0d0bb8);
+	--selection: light-dark(#b45a0024, #ffaa5533);
+	--row-alt: light-dark(#b45a000d, #ffaa550f);
+	--code-bg: var(--surface);
+	--code-block-border: var(--line-strong);
+	--font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", "Liberation Mono", Consolas, monospace;
+
+	--main-pad-top: 16px;
+	--content-gap: 16px;
+
+	--radius-md: 12px;
+	--radius-sm: 12px;
+	--radius-xs: 12px;
+	--sidebar-inset: 16px;
+}
+
+@media screen {
+	body::before {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background-color: var(--bg-color);
+		background-image: var(--bg-image);
+		background-position: var(--bg-position);
+		background-size: cover;
+		background-repeat: no-repeat;
+		pointer-events: none;
+	}
+
+	.topbar {
+		background: var(--topbar-bg);
+		backdrop-filter: blur(14px) saturate(140%);
+	}
+
+	.page-menu {
+		background: var(--bg-elev);
+		backdrop-filter: blur(14px) saturate(140%);
+	}
+
+	.sidebar,
+	.doc-page,
+	.outline {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		backdrop-filter: blur(3px);
+	}
+
+	.outline {
+		padding: 16px;
+	}
+}
+
+@media screen and (min-width: 961px) {
+	:root {
+		--bg-position: center;
+	}
+
+	.shell {
+		gap: 16px;
+		padding: 16px 16px 0;
+	}
+
+	.main {
+		padding: 0 0 64px;
+	}
+}
+
+@media screen and (max-width: 960px) {
+	.sidebar {
+		box-sizing: border-box;
+		top: calc(var(--topbar-h) + var(--sidebar-inset));
+		left: var(--sidebar-inset);
+		width: min(320px, 100vw - var(--sidebar-inset) * 2);
+		height: calc(100vh - var(--topbar-h) - var(--sidebar-inset) * 2);
+		margin: 0;
+		background: var(--bg-elev);
+		backdrop-filter: blur(14px) saturate(140%);
+	}
+}
