@@ -45,7 +45,7 @@
 
   /* server status ------------------------------------------------------- */
 
-  const STATUS_URL = "http://calc.acovia.net:3080/api/status";
+  const STATUS_URL = "https://hub.acovia.net/api/status";
   const statusCard = document.querySelector("[data-server-status]");
 
   function setStatus(state, online, max, players) {

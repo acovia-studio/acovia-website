@@ -39,7 +39,7 @@ public/_redirects            旧路径 301
 
 `/mc` 服务器页底部的风景胶片引用 `https://repo.acovia.net/resources/web/webp/` 下的 WebP（640 与 1280 两个宽度），加载失败时回退到 `resources/web/pictures/` 的 PNG。仓库里不存放这些图片。
 
-`/mc` 首页 hero 右侧的在线状态卡片会请求 `http://calc.acovia.net:3080/api/status`，读取 `online` / `max` / `players` 字段，每 30 秒刷新一次；`max` 为顶层 `max_players` 全局容量（`0` 表示不限，此时隐藏最大人数和进度条），请求失败时显示“状态不可用”。
+`/mc` 首页 hero 右侧的在线状态卡片请求 `https://hub.acovia.net/api/status`（反向代理到 Nekovia），读取 `online` / `max` / `players` 字段，每 30 秒刷新一次；`max` 为顶层 `max_players` 全局容量（`0` 表示不限，此时隐藏最大人数和进度条），请求失败时显示“状态不可用”。
 
 胶片宽度上限 960px，两边用渐隐过渡；一行 5 张，一屏最多露出 3 张。每张图各自循环（上行 54s、下行 66s，相邻画面错开 1/5 个周期），循环点落在窗口两侧的溢出区之外，所以不会出现整条胶片跳回起点的闪烁。
 
