@@ -1,12 +1,12 @@
 :root {
   color-scheme: dark;
-  --bg-color: #0f0d0b;
+  --bg-color: #0f0d0b0f;
   --bg-image: linear-gradient(#0f0d0b00, #0f0d0b00), url("https://repo.acovia.net/resources/web/webp/acovia-1.webp");
   --bg-position: 58% center;
   --bg: var(--bg-color);
   --topbar-bg: #0f0d0bb8;
   --control-bg: #1c1712eb;
-  --surface: #4f4840cf;
+  --surface: #0f0800cf;
   --surface-2: #080808;
   --text: #f4ece4;
   --muted: #efdfcf;
