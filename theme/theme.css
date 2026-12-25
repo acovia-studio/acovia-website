@@ -27,7 +27,8 @@
 	--mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", "Liberation Mono", Consolas, monospace;
 
 	--main-pad-top: 16px;
-	--content-gap: 16px;
+	--main-pad-x: 16px;
+	--shell-gap: 16px;
 
 	--radius-md: 12px;
 	--radius-sm: 12px;
@@ -79,12 +80,13 @@
 	}
 
 	.shell {
-		gap: 16px;
-		padding: 16px 16px 0;
+		padding-top: 16px;
+		padding-bottom: 64px;
 	}
 
-	.main {
-		padding: 0 0 64px;
+	.doc-page,
+	.outline {
+		margin-top: 0;
 	}
 }
 
