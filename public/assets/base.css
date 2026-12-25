@@ -701,9 +701,6 @@ html.js.is-ready .loader {
 @media print {
 
   .topbar,
-  .skip-link {
-    display: none !important;
-  }
 
   body::before {
     display: none;
