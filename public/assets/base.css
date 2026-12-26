@@ -658,6 +658,12 @@ html.js.is-ready .loader {
   }
 }
 
+@media (max-width: 480px) {
+  main {
+    padding: 0;
+  }
+}
+
 @media (max-width: 380px) {
   .topbar-inner {
     gap: 4px;
