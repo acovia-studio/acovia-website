@@ -78,7 +78,7 @@ body {
 body::before {
   content: "";
   position: fixed;
-  filter: blur(5px);
+  filter: blur(24px);
   inset: 0;
   z-index: -1;
   background-color: var(--bg-color);
