@@ -39,6 +39,7 @@
 @media screen {
 	body::before {
 		content: "";
+  		filter: blur(12px);
 		position: fixed;
 		inset: 0;
 		z-index: -1;
