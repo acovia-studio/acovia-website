@@ -3,8 +3,8 @@
 	--bg-image: linear-gradient(#0f0d0b59, #0f0d0bb3), url("https://repo.acovia.net/resources/web/webp/acovia-7.webp");
 	--bg-position: 58% center;
 	--bg: var(--bg-color);
-	--bg-elev: light-dark(#fef6eeeb, #1c1712eb);
-	--surface: light-dark(#efece9, #1f1c19cf);
+	--bg-elev: light-dark(#fef6eeeb, #181614eb);
+	--surface: light-dark(#efebe7, #181410ef);
 	--surface-2: light-dark(#fffcfac7, #dfdcda3f);
 	--line: light-dark(#d9c9b9, #2a221a);
 	--line-strong: light-dark(#ccb49c, #382c20);
