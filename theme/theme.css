@@ -30,7 +30,7 @@
   --serif: "Noto Serif SC", "Songti SC", serif;
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", "Liberation Mono", Consolas, monospace;
 
-  --main-pad-top: 28px;
+  --main-pad-top: 20px;
   --main-pad-x: 20px;
   --shell-gap: 20px;
   --doc-page-pad-x: 32px;
@@ -38,7 +38,7 @@
   --radius-md: 16px;
   --radius-sm: 10px;
   --radius-xs: 6px;
-  --sidebar-inset: 16px;
+  --sidebar-inset: 20px;
 }
 
 @media screen {
@@ -147,7 +147,7 @@
   }
 
   .shell {
-    padding-top: 20px;
+    padding-top: var(--main-pad-top);
     padding-bottom: 64px;
   }
 
