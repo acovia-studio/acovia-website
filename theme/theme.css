@@ -1,10 +1,10 @@
 :root {
   --bg-color: #0f0d0b;
-  --bg-image: linear-gradient(180deg, #0f0d0bb3 0%, #0f0d0bd6 55%, #0f0d0bf0 100%), url("https://repo.acovia.net/resources/web/webp/acovia-7.webp");
+  --bg-image: url("https://repo.acovia.net/resources/web/webp/acovia-7.webp");
   --bg-position: 58% center;
   --bg: var(--bg-color);
-  --bg-elev: light-dark(#fef6eeeb, #1c1712eb);
-  --surface: light-dark(#f6ece2d9, #1c1712e6);
+  --bg-elev: light-dark(#fef6eee8, #1c1712e8);
+  --surface: light-dark(#f6ece2e8, #1c1712e8);
   --surface-2: light-dark(#fff7efd1, #0b0907);
   --line: light-dark(#d9c9b9, #3f3c39);
   --line-strong: light-dark(#ccb49c, #4f4c49);
@@ -53,6 +53,7 @@
     background-position: var(--bg-position);
     background-size: cover;
     background-repeat: no-repeat;
+    opacity: 0.36;
     pointer-events: none;
   }
 
@@ -78,7 +79,6 @@
 
   .page-menu {
     background: var(--bg-elev);
-    backdrop-filter: blur(18px) saturate(140%);
   }
 
   .sidebar,
@@ -86,23 +86,19 @@
   .outline {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    backdrop-filter: blur(8px);
   }
 
   .sidebar {
     background: var(--bg-elev);
-    box-shadow: 0 30px 70px -46px #000000cc;
   }
 
   .doc-page {
     background: var(--surface);
-    box-shadow: 0 30px 70px -46px #000000cc;
   }
 
   .outline {
     padding: 18px;
     background: var(--surface);
-    box-shadow: 0 30px 70px -46px #000000cc;
   }
 
   .sidebar-link {
@@ -170,6 +166,5 @@
     height: calc(100vh - var(--topbar-h) - var(--sidebar-inset) * 2);
     margin: 0;
     background: var(--bg-elev);
-    backdrop-filter: blur(14px) saturate(140%);
   }
 }

@@ -1,12 +1,12 @@
 :root {
   color-scheme: dark;
   --bg-color: #0f0d0b;
-  --bg-image: linear-gradient(180deg, #0f0d0bb3 0%, #0f0d0bd6 55%, #0f0d0bf0 100%), url("https://repo.acovia.net/resources/web/webp/acovia-1.webp");
+  --bg-image: url("https://repo.acovia.net/resources/web/webp/acovia-1.webp");
   --bg-position: 58% center;
   --bg: var(--bg-color);
   --topbar-bg: #0f0d0bd9;
-  --control-bg: #1c1712e6;
-  --surface: #1c1712eb;
+  --control-bg: #1c1712e8;
+  --surface: #1c1712e8;
   --surface-2: #0b0907;
   --text: #f4ece4;
   --muted: #efdfcf;
@@ -92,6 +92,7 @@ body::before {
   background-position: var(--bg-position);
   background-size: cover;
   background-repeat: no-repeat;
+  opacity: 0.36;
   pointer-events: none;
 }
 
@@ -267,11 +268,8 @@ main {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background:
-    radial-gradient(90% 120% at 100% 0%, #ff800124, transparent 55%),
-    linear-gradient(160deg, #1c1712f2, #0f0d0be6);
-  box-shadow: 0 30px 80px -44px #000000cc;
-  backdrop-filter: blur(8px);
+  background: var(--surface);
+  box-shadow: 0 24px 60px -40px #000000cc;
 }
 
 .hero--single {
@@ -361,16 +359,14 @@ main {
 
 .button-primary {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--accent), var(--link));
+  background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 12px 28px -16px #ff8001cc;
 }
 
 .button-primary:hover {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--link), var(--accent));
+  background: var(--link);
   color: var(--on-accent);
-  box-shadow: 0 16px 34px -16px #ff8001d9;
 }
 
 .button-copy code {
@@ -439,17 +435,16 @@ main {
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #1c1712f2, #1c1712d9);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
   text-decoration: none;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .project-tile:hover {
   border-color: var(--line-strong);
-  background: linear-gradient(180deg, #1c1712f7, #1c1712e6);
-  box-shadow: 0 22px 46px -28px #000000cc, 0 0 0 1px #ff800133;
-  transform: translateY(-3px);
+  background: var(--control-bg);
+  box-shadow: 0 18px 40px -32px #000000cc;
+  transform: translateY(-2px);
 }
 
 .project-kicker {
@@ -481,7 +476,6 @@ main {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  backdrop-filter: blur(8px);
   animation: rise 0.7s 0.36s ease both;
 }
 
@@ -569,7 +563,6 @@ main {
   color: var(--text);
   background: var(--surface);
   box-shadow: 0 18px 40px -24px #000000cc;
-  backdrop-filter: blur(14px) saturate(140%);
   font-size: var(--text-caption);
   opacity: 0;
   pointer-events: none;
@@ -596,10 +589,6 @@ html.js .loader {
   justify-content: center;
   gap: 12px;
   background-color: var(--bg-color);
-  background-image: var(--bg-image);
-  background-position: var(--bg-position);
-  background-size: cover;
-  background-repeat: no-repeat;
   transition: opacity 0.45s ease;
 }
 
@@ -622,7 +611,6 @@ html.js.is-ready .loader {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  filter: drop-shadow(0 0 12px #ff800180);
 }
 
 .loader span {
@@ -656,7 +644,6 @@ html.js.is-ready .loader {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  backdrop-filter: blur(8px);
   color: var(--faint);
   font-family: var(--mono);
   font-size: var(--text-xs);
