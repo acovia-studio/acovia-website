@@ -13,7 +13,7 @@
 | `max_level` | 整数 | 最大等级；现有附魔均为 1 |
 | `weight` | 整数 | 出现权重 |
 | `min_cost` / `max_cost` | 对象 | 附魔台的成本范围 |
-| `supported_items` | 标识符数组 | 可附魔的物品或物品标签 |
+| `supported_items` | 标识符或数组 | 可附魔的物品或物品标签 |
 | `primary_items` | 标识符数组 | 可作为主要来源的物品 |
 | `slots` | 字符串数组 | 生效槽位 |
 | `exclusive_set` | 标识符数组 | 互斥附魔 |
@@ -25,8 +25,8 @@
 
 | 标识符 | 名称 | 适用物品 | 效果 | 商店 |
 | --- | --- | --- | --- | --- |
-| `acovia:explode` | Explode | 弓 | 半径 4 格的爆炸 | 4 绿宝石 + 1 钻石，1 本 |
-| `acovia:lightning` | Lightning | 弓 | 命中生物时在目标位置召唤雷击 | 4 绿宝石 + 1 钻石，1 本 |
+| `acovia:explode` | Explode | 弓 | 命中生物或方块时产生半径 4 格的爆炸 | 4 绿宝石 + 1 钻石，1 本 |
+| `acovia:lightning` | Lightning | 弓 | 命中生物或方块时召唤雷击 | 4 绿宝石 + 1 钻石，1 本 |
 | `acovia:make_way` | Makeway | 铲子 | 将土径替换为石质路面；与效率、时运、精准采集互斥 | 4 绿宝石 + 1 钻石，1 本 |
 
 商店价格由 `function/set/magic_book_store` 写入，每次交易交付 1 本附魔书。`min_cost` 与 `max_cost` 是附魔台成本，`anvil_cost` 是铁砧成本，两者均与商店价格无关。
@@ -46,10 +46,10 @@
 
 效果如下：
 
-- `minecraft:hit_block`：当触发实体属于 `#minecraft:arrows` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者的爆炸，然后调用 `clear_self` 移除箭。
-- `minecraft:post_attack`：当伤害来源不是直接攻击时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false` 的爆炸；不调用函数。
+- `minecraft:hit_block`：当触发实体属于 `#minecraft:arrows` 时，生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者并造成 `minecraft:player_explosion` 伤害的爆炸；爆炸位置相对命中点上移 0.5 格（`offset: [0, 0.5, 0]`），然后调用 `clear_self` 移除箭。
+- `minecraft:post_attack`：当伤害来源不是直接攻击时，在受击者位置生成半径 4、`block_interaction` 为 `none`、`create_fire` 为 `false`、归属使用者并造成 `minecraft:player_explosion` 伤害的爆炸；不调用函数。
 
-`block_interaction` 为 `none`，爆炸不破坏方块；`create_fire` 为 `false`，不会引燃周围方块。
+`block_interaction` 为 `none`，爆炸不破坏方块；`create_fire` 为 `false`，不会引燃周围方块。命中方块后，`hit_block` 中的 `clear_self` 会立即移除箭，避免箭再次落地时重复触发。
 
 ## Lightning
 
@@ -66,20 +66,21 @@
 
 效果如下：
 
-没有 `hit_block` 效果，命中方块不会触发。
-
+- `minecraft:hit_block`：当触发实体属于 `#minecraft:arrows` 时，在命中位置召唤 `minecraft:lightning_bolt`，然后调用 `clear_self` 移除箭。
 - `minecraft:post_attack`：当伤害来源不是直接攻击时，在受击者位置召唤 `minecraft:lightning_bolt`；不调用函数。
+
+命中方块后箭会被立即移除，不会重复触发。
 
 ## Makeway
 
-`acovia:make_way` 适用于 `#minecraft:enchantable/shovel`，等级上限 1，仅主手生效；与效率、时运、精准采集互斥。
+`acovia:make_way` 适用于 `#shovels`，等级上限 1，仅主手生效；与效率、时运、精准采集互斥。
 
 | 字段 | 值 |
 | --- | --- |
 | `anvil_cost` | 5 |
 | `min_cost` | `base: 25`，`per_level_above_first: 10` |
 | `max_cost` | `base: 25`，`per_level_above_first: 12` |
-| `supported_items` | `#minecraft:enchantable/shovel` |
+| `supported_items` | `#shovels` |
 | `slots` | `mainhand` |
 | `exclusive_set` | `minecraft:efficiency`、`minecraft:fortune`、`minecraft:silk_touch` |
 

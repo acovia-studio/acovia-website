@@ -29,7 +29,7 @@
 
 三个 `consume_item` 钩子（Rewind Scroll、Invitation、Control Panel）都只匹配 `custom_data`，不限制基础物品；任何带相同键的可消耗物品都能触发。Eroven 额外限制 `minecraft:totem_of_undying`。若担心伪造，应在进度的 `conditions` 中补 `items`。
 
-示例中的组件键可能省略 `minecraft:` 前缀以便阅读；实际写入时与源文件保持一致。`consumable.sound` 统一使用字符串；需要静音时用 `minecraft:intentionally_empty`，不要用空对象。
+示例中的组件键可能省略 `minecraft:` 前缀以便阅读；实际写入时与源文件保持一致。`consumable.sound` 使用声音事件对象；当前静音写法为 `"sound_id": ""`。
 
 ## 物品一览
 
@@ -117,7 +117,9 @@ Rewind Scroll 以附魔书为基础物品，用于在消耗后返回主城。
       "animation": "bow",
       "consume_seconds": 2,
       "has_consume_particles": false,
-      "sound": "minecraft:intentionally_empty",
+      "sound": {
+        "sound_id": ""
+      },
       "on_consume_effects": [
         { "type": "play_sound", "sound": "minecraft:item.totem.use" }
       ]
@@ -127,7 +129,7 @@ Rewind Scroll 以附魔书为基础物品，用于在消耗后返回主城。
 }
 ```
 
-`consumable.sound` 置空用于去掉原版进食音效；消耗完成时由 `on_consume_effects` 播放图腾音效。
+`consumable.sound` 的 `sound_id` 留空用于去掉原版进食音效；消耗完成时由 `on_consume_effects` 播放图腾音效。
 
 ### 行为
 
@@ -153,7 +155,9 @@ Invitation 没有配方，只能由 `acovia:get/invitation` 发放，用于将�
       "animation": "none",
       "consume_seconds": 1,
       "has_consume_particles": false,
-      "sound": "minecraft:intentionally_empty",
+      "sound": {
+        "sound_id": ""
+      },
       "on_consume_effects": [
         { "type": "play_sound", "sound": "minecraft:item.book.page_turn" }
       ]

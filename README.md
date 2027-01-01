@@ -2,7 +2,7 @@
 
 Acovia 小工作室站点。首页是工作室页，Acovia MC 服务器和开发文档位于 `/mc` 下。
 
-首页与 `/mc` 服务器页保留独立布局，但视觉与博客一致：共享基础样式（`public/assets/base.css`）、MC 服务器页胶片样式（`public/mc/acovia.css`）和 docs-go 主题（`theme/theme.css`）。主题使用以 `#ff8800` 为锚点的橙色体系，背景图和胶片来自 `https://repo.acovia.net/resources/web/webp/`。
+首页与 `/mc` 服务器页保留独立布局，但视觉与博客一致：共享基础样式（`public/assets/base.css`）、MC 服务器页胶片样式（`public/mc/acovia.css`）和 docs-go 主题（`theme/theme.css`）。主题使用以 `#ff8001` 为锚点的橙色体系，所有主题色值满足 `(R-B):(G-B)=2:1`（色相 30°）；背景图和胶片来自 `https://repo.acovia.net/resources/web/webp/`。
 
 ## 构建
 

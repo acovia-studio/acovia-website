@@ -6,11 +6,11 @@
 
 | 标识符 | 用途 | 类型 | 生成器 | 边界 |
 | --- | --- | --- | --- | --- |
-| `minecraft:overworld` | 建造 | 原版 | 原版 | 8182 格（越界伤害） |
+| `minecraft:overworld` | 建造 | 原版 | 原版 | 12288 格（越界提示） |
 | `acovia:resola` | 采集 | `minecraft:overworld` | 主世界噪声 | 无 |
 | `acovia:niravos` | 流放（永夜古森林） | `acovia:niravos` | 固定古森林 | 无 |
 
-主世界边界以 `(0, 0)` 为中心，边长 8182 格；中央 `x,z ∈ [-512, 512]` 为受保护范围，判据还额外放行东侧 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 的保留区。越界行为见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
+主世界边界以 `(0, 0)` 为中心，边长 12288 格；中央 `x,z ∈ [-512, 512]` 为受保护范围，判据还额外放行东侧 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 的保留区。越界行为见[边界与保护](#边界与保护)。`acovia:resola` 使用主世界的 `multi_noise` 预设，`acovia:niravos` 固定使用 `acovia:ancient_forest` 群系。
 
 ### acovia:resola
 
@@ -30,7 +30,7 @@
 }
 ```
 
-该维度没有保护规则，挖掘、爆破与红石装置均在此进行。数据包不自动把越界玩家送入该维度；主世界越界只触发伤害。进入资源维度由主城设施或管理命令完成。
+该维度没有保护规则，挖掘、爆破与红石装置均在此进行。数据包不自动把越界玩家送入该维度；主世界越界只显示提示。进入资源维度由主城设施或管理命令完成。
 
 ### acovia:niravos
 
@@ -83,20 +83,20 @@
 
 ```mcfunction
 execute in minecraft:overworld run worldborder center 0.0 0.0
-execute in minecraft:overworld run worldborder set 8182
+execute in minecraft:overworld run worldborder set 12288
 ```
 
-边界本身为边长 8182 格，覆盖 -4091 至 4091。真正的保护范围由判据 `acovia:is_beyond_border` 决定，越界不会传送：
+边界本身为边长 12288 格，覆盖 -6144 至 6144。真正的保护范围由判据 `acovia:is_beyond_border` 决定，离开允许区不会传送：
 
 | 区域 | 坐标 | 行为 |
 | --- | --- | --- |
 | 中央允许区 | `x,z ∈ [-512, 512]`（含端点，1025 格宽） | 正常游玩 |
-| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 同样允许，不受边界伤害 |
+| 东侧保留区 | `x ∈ [4096, 6144]`，`z ∈ [-1024, 1024]` | 同样允许，不显示越界提示 |
 | 其他主世界区域 | 上述两区之外 | 触发 `tick_listener/beyond_border` |
 
 东侧保留区是独立于中央范围的狭长区域，判据中显式放行。
 
-`beyond_border` 使用 `minecraft:location` 触发器，奖励函数 `hook/advancement/border_tip` 撤回进度、显示 actionbar，并以 `execute as @s at @s` 调用 `hook/border_damage`。每次触发造成 2 点魔法伤害并生成粒子。`location` 每 20 tick 检查一次；只要玩家仍在越界区域，撤回后下一周期会再次触发，因此会持续掉血，与是否移动无关。
+`beyond_border` 使用 `minecraft:location` 触发器，奖励函数 `hook/advancement/border_tip` 撤回进度并显示 actionbar。`location` 每 20 tick 检查一次；只要玩家仍在越界区域，撤回后下一周期会再次触发，因此提示会持续显示，与是否移动无关。越界本身不造成伤害。
 
 世界边界按维度存储。主世界边界由加载函数重设；其他维度不设边界。若需为某维度设置边界，应在其维度数据中写入，或在函数中按维度执行 `worldborder`。
 

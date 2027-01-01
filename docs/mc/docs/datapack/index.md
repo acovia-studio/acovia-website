@@ -1,6 +1,6 @@
 # 数据包总览
 
-`acovia-core` 是 Acovia 服务器使用的数据包，命名空间为 `acovia`。本文档以 `acovia-core@ed6eca8` 为基线（2026-12-11 核对），具体数值以该提交的源码为准。本页说明数据包的分层结构、加载顺序、调度模型、准入模型与命令触发协议；各层的具体定义见后续章节。
+`acovia-core` 是 Acovia 服务器使用的数据包，命名空间为 `acovia`。本文档以 `acovia-core@5556b55` 为基线（2027-01-01 核对），具体数值以该提交的源码为准。本页说明数据包的分层结构、加载顺序、调度模型、准入模型与命令触发协议；各层的具体定义见后续章节。
 
 ## 分层
 
@@ -70,7 +70,7 @@ function acovia:cycle/20t
 function acovia:cycle/reset_triggers
 
 execute in minecraft:overworld run worldborder center 0.0 0.0
-execute in minecraft:overworld run worldborder set 8182
+execute in minecraft:overworld run worldborder set 12288
 
 function acovia:job/setup
 
@@ -81,7 +81,7 @@ function acovia:item/arm_control_panel
 
 1. `load` 创建唯一持久计分板目标 `command_poi`（`trigger` 类型）并启用。
 2. 两个 `cycle/` 函数在加载时各执行一次；每个函数在开头清除自身调度并重新排期，因此重复执行 `load` 不会留下重复任务。
-3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界不会传送，而是触发边界伤害，见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
+3. 主世界边界在每次加载时重设为边长 12288 格，中心为 `(0, 0)`。离开允许区不会传送，而是显示越界提示，见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
 4. `job/setup` 创建职业队伍与聊天前缀。
 5. `item/arm_control_panel` 恢复重启或重载时残留的 temp 面板。
 
@@ -134,7 +134,10 @@ function acovia:item/arm_control_panel
 | 2 | 访客空闲（保留值） |
 | 64–72 | 选择职业 |
 | 73 | 离开职业 |
-| 96 / 97 | 切换到 Kasomi / 登录服 |
+| 96 | 当前服务器（显示提示，不传送） |
+| 97 | 切换到 Kasomi |
+| 98 | 切换到 Create |
+| 99 | 切换到登录服 |
 
 进入具体处理函数后，先由 `poi_command/reserved_state` 把分数复位为 1 或 2；未匹配任何编码时，分发末尾也会复位，避免监听器重复触发。完整编码与流程见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)。
 
@@ -143,9 +146,9 @@ function acovia:item/arm_control_panel
 - 标识符使用小写字母、数字、下划线、点与连字符；函数与标签路径以 `/` 分隔。数据包内容统一使用 `acovia` 命名空间。
 - 与原版机制衔接的标签位于 `data/minecraft/tags/` 下。
 - 函数按生命周期分组为 `load`、`cycle/`、`hook/`、`job/`、`poi_command/`、`item/`、`get/`、`set/`、`transfer/`、`iterator/`。
-- `pack.mcmeta` 的 `pack_format` 为 121，`min_format` 为 0，`max_format` 为 `[121, 0]`，`supported_formats` 覆盖 0 至 121。数据包面向 Minecraft 26.x。
+- `pack.mcmeta` 的 `pack_format` 为 129，`min_format` 为 0，`max_format` 为 `[129, 0]`，`supported_formats` 覆盖 0 至 129。数据包面向 Minecraft 26.4。
 - JSON 由仓库根目录的 `fmt.py` 统一格式化。手写 JSON 应保持该脚本的缩进与键顺序，避免无关差异。
-- 数据包版本与服务器版本对应，发布标签形如 `v26.3-1`。
+- 数据包版本与服务器版本对应，发布标签形如 `v26.4-1`。
 
 ## 职责边界
 

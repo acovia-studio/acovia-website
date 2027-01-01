@@ -8,7 +8,7 @@
 | --- | --- |
 | Minecraft | Java 版 26.x 服务端；生产记录为 Paper（见 2026-01-15 更新日志），本地可用 Fabric 做核心无关的快速迭代 |
 | Java | 与服务端版本匹配的运行时；26.x 要求 Java 25 |
-| 数据包 | `acovia-core`，`pack_format` 为 121 |
+| 数据包 | `acovia-core`，`pack_format` 为 129 |
 
 服务端核心必须与生产一致或接近。对话框、`/transfer`、`function-permission-level` 与物品组件属于 26.x 机制，旧核心或不同核心无法完整验证。涉及这些机制的验收必须在 Paper 上完成。
 
@@ -85,17 +85,17 @@
 | 职业选择无反应 | `command_poi` 未启用、tick 监听进度未撤回或编码不一致 | 检查 `/scoreboard players get`、`/execute if entity @s[advancements={acovia:tick_listener/trigger_command_poi=true}]` 与 `hook/advancement/trigger_command_poi` |
 | 首次加入未初始化 | `command_poi` 未触发 `initialize_player` | 检查 `tick_listener/trigger_command_poi`、分发函数与玩家的 `command_poi` 分值 |
 | 对话框打不开 | dialog JSON 未加载或 ID 拼写错误 | `/reload` 后手动 `/dialog show @s acovia:<id>` 验证 |
-| 越界后持续掉血 | 玩家位于 `is_beyond_border` 的两个允许区之外 | 属预期行为；`location` 每 20 tick 重复触发，检查坐标与判据 |
-| 越界后没有提示或伤害 | `tick_listener/beyond_border` 未触发，或判据不匹配 | 检查 `is_beyond_border` 与玩家坐标、维度 |
-| 跨服传送失败 | 目标地址或端口错误、`function-permission-level` 不足、接收服未开启 `accepts-transfers`，或客户端不支持 `/transfer` | 检查 `transfer/login`、`transfer/kasomi`、`server.properties` 与目标服配置 |
+| 越界后持续显示提示 | 玩家位于 `is_beyond_border` 的两个允许区之外 | 属预期行为；`location` 每 20 tick 重复触发，检查坐标与判据 |
+| 越界后没有提示 | `tick_listener/beyond_border` 未触发，或判据不匹配 | 检查 `is_beyond_border` 与玩家坐标、维度 |
+| 跨服传送失败 | 目标地址或端口错误、`function-permission-level` 不足、接收服未开启 `accepts-transfers`，或客户端不支持 `/transfer` | 检查 `transfer/login`、`transfer/kasomi`、`transfer/create`、`server.properties` 与目标服配置 |
 | 世界生成没有变化 | 已生成的区块不随数据包修改而改变 | 在新区块中验证，或按[区域迁移](/mc/docs/maintain-save/region-migration)处理 |
 
 ## 发布前检查
 
 1. `/reload` 后无函数报错。
-2. `acovia:load` 正常执行，`command_poi` 目标存在，`cycle/20t` 与 `cycle/reset_triggers` 已排期，主世界边界为 8182 格。
+2. `acovia:load` 正常执行，`command_poi` 目标存在，`cycle/20t` 与 `cycle/reset_triggers` 已排期，主世界边界为 12288 格。
 3. 三个维度均可进入；`acovia:niravos` 的时间、天空与床规则符合定义。
-4. 边界行为：中央 `x,z ∈ [-512, 512]` 正常；越界后每 20 tick 受伤；东侧保留区 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 不受伤。
+4. 边界行为：中央 `x,z ∈ [-512, 512]` 正常；越界后每 20 tick 显示提示且不受伤；东侧保留区 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 不显示越界提示。
 5. 新玩家流程完整：访客模式 → 使用 Invitation → 生存模式、礼包与面板配方。
 6. 五个配方产物可合成；Eroven、Rewind Scroll、Invitation 与控制面板的使用行为正确。
 7. 控制面板可反复打开菜单，temp 状态在 `/reload` 后自动恢复。

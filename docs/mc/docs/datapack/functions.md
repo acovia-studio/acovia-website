@@ -10,7 +10,7 @@
 | `cycle/` | 周期任务 | 自调度 | 内部 |
 | `hook/` | 玩家与边界钩子 | 周期任务、进度奖励 | 内部 |
 | `hook/advancement/` | 进度奖励函数 | `advancement/rewards` | 内部 |
-| `hook/enchantment/` | 附魔效果 | 附魔 `run_function`、成书点击 | 内部 |
+| `hook/enchantment/` | 附魔效果 | 附魔 `run_function` | 内部 |
 | `job/` | 职业队伍与选择 | `load`、`poi_command/` | 内部 |
 | `poi_command/` | `command_poi` 命令分发 | tick 监听进度 | 内部 |
 | `item/` | 控制面板维护与发放 | `load`、管理员 | 外部 |
@@ -33,7 +33,7 @@ function acovia:cycle/20t
 function acovia:cycle/reset_triggers
 
 execute in minecraft:overworld run worldborder center 0.0 0.0
-execute in minecraft:overworld run worldborder set 8182
+execute in minecraft:overworld run worldborder set 12288
 
 function acovia:job/setup
 
@@ -45,7 +45,7 @@ function acovia:item/arm_control_panel
 
 1. `load` 创建 `command_poi` 触发器目标并启用；目标已存在时 `scoreboard objectives add` 静默失败，不影响后续命令。
 2. 两个 `cycle/` 函数在加载时各执行一次，并在函数内部清除旧调度后重新排期。
-3. 主世界边界在每次加载时重设为边长 8182 格，中心为 `(0, 0)`。越界后的行为由 `advancement/tick_listener/beyond_border` 处理，不是传送，见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
+3. 主世界边界在每次加载时重设为边长 12288 格，中心为 `(0, 0)`。离开允许区后的行为由 `advancement/tick_listener/beyond_border` 处理，不是传送，见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
 4. `job/setup` 创建职业队伍并设置聊天前缀。已存在的队伍与成员不受影响。
 5. `item/arm_control_panel` 把背包、主手与副手中残留的 `acovia:control_panel_temp` 恢复为 armed 物品，覆盖重启或重载中断的重新武装。
 6. `load` 不重置职业成员、进度或成员身份。
@@ -81,7 +81,6 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 | 函数 | 调用方 | 行为 |
 | --- | --- | --- |
 | `acovia:hook/apply_visitor_mode` | `cycle/20t` | 设为冒险模式，并在 actionbar 显示未加入白名单的提示 |
-| `acovia:hook/border_damage` | `hook/advancement/border_tip` | 对执行者造成 2 点魔法伤害，并生成青色尘埃粒子 |
 | `acovia:hook/new_player_gift` | `welcome_to_acovia` 的奖励 | 复位分数、启用 trigger、解锁面板配方、切换生存模式并发放新手礼包 |
 
 `apply_visitor_mode` 的提示文本为 `You are not on the server whitelist and are playing as a visitor.`（你不在服务器白名单中，正以访客身份游玩）。该函数由周期任务每 20 tick 重复执行，因此未加入的玩家即使手动切换游戏模式，也会在下一次检查时被切回冒险模式。
@@ -107,16 +106,22 @@ loot give @s loot acovia:item/starter_kit
 | `acovia:hook/advancement/join_acovia` | `item_hook/use_invitation`（`consume_item`） | 撤回进度、授予 `welcome_to_acovia`、将 `command_poi` 设为 1 |
 | `acovia:hook/advancement/use_control_panel` | `item_hook/use_control_panel`（`consume_item`） | 撤回进度，打开 `acovia:menu` 对话框 |
 | `acovia:hook/advancement/rearm_control_panel` | `item_hook/rearm_control_panel`（`inventory_changed`） | 撤回进度，用 `item_modifier` 把 temp 面板恢复为 armed |
-| `acovia:hook/advancement/border_tip` | `tick_listener/beyond_border`（`location`） | 撤回进度、显示 actionbar，并调用 `hook/border_damage` |
+| `acovia:hook/advancement/border_tip` | `tick_listener/beyond_border`（`location`） | 撤回进度、显示 actionbar |
 | `acovia:hook/advancement/trigger_command_poi` | `tick_listener/trigger_command_poi`（`tick`） | 撤回进度、重新启用 trigger，按分数分发到 `poi_command/*` |
 
 `respawn` 的全服公告格式为 `<玩家> was pulled back from the brink of death by the rebirth flower`（重生之花把你从死亡边缘拉了回来）。Eroven 与 Rewind Scroll 均以 `execute in minecraft:overworld run spreadplayers 172.5 66.5 1 1 false @s` 在主世界选择落点；死亡保护与消耗动画由配方组件定义，函数只负责传送与表现。
 
 `join_acovia` 不直接发放礼包：礼包由 `welcome_to_acovia` 的奖励函数 `hook/new_player_gift` 发放，因此重复使用邀请函不会重复发放。
 
-`border_tip` 显示 `You have exceeded the data-protected region!`（你已超出受保护区域！），并以 `execute as @s at @s` 调用 `border_damage`。该进度被撤回后，`location` 每 20 tick 会再次触发，形成持续的边界伤害。
+`border_tip` 显示 `You have exceeded the data-protected region!`（你已超出受保护区域！）。该进度被撤回后，`location` 每 20 tick 会再次触发，形成持续的边界提示；越界不造成伤害。
 
 `trigger_command_poi` 的分发改见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)；控制面板的重新武装流程见[控制面板](/mc/docs/datapack/control-panel)。
+
+## 附魔钩子
+
+| 函数 | 调用方 | 行为 |
+| --- | --- | --- |
+| `acovia:hook/enchantment/clear_self` | Explode、Lightning 的 `hit_block` 效果 | `kill @s` 移除触发效果的箭，避免箭再次落地时重复触发 |
 
 ## 职业函数
 
@@ -145,8 +150,10 @@ loot give @s loot acovia:item/starter_kit
 | `poi_command/reserved_state` | — | 成员设为 1，访客设为 2 |
 | `poi_command/select_<name>` | 64–72 | 复位分数、加入职业、显示确认对话框 |
 | `poi_command/leave_job` | 73 | 复位分数、离开职业、发送提示与音效 |
-| `poi_command/switch_to_kasomi` | 96 | 复位分数、调用 `transfer/kasomi` |
-| `poi_command/switch_to_login` | 97 | 复位分数、调用 `transfer/login` |
+| `poi_command/switch_to_acovia` | 96 | 复位分数、显示当前服务器提示（不传送） |
+| `poi_command/switch_to_kasomi` | 97 | 复位分数、调用 `transfer/kasomi` |
+| `poi_command/switch_to_create` | 98 | 复位分数、调用 `transfer/create` |
+| `poi_command/switch_to_login` | 99 | 复位分数、调用 `transfer/login` |
 
 编码与监听机制见[职业与菜单](/mc/docs/datapack/jobs#command-poi-协议)。
 
@@ -190,8 +197,9 @@ loot give @s loot acovia:item/starter_kit
 | --- | --- |
 | `acovia:transfer/login` | `transfer calc.acovia.net 10500` |
 | `acovia:transfer/kasomi` | `transfer calc.acovia.net 30500` |
+| `acovia:transfer/create` | `transfer calc.acovia.net 40500` |
 
-两个函数都只执行 `/transfer`，不附加提示。调用前由 `poi_command` 复位分数，避免传送失败后残留未定义值。
+三个函数都只执行 `/transfer`，不附加提示。调用前由 `poi_command` 复位分数，避免传送失败后残留未定义值。
 
 ## 迭代器（未启用）
 

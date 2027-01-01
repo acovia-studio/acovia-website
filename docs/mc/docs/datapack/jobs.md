@@ -31,8 +31,10 @@
 | 2 | 访客空闲 | 保留值，不触发分发 |
 | 64–72 | 选择对应职业 | `acovia:poi_command/select_*` |
 | 73 | 离开当前职业 | `acovia:poi_command/leave_job` |
-| 96 | 切换到 Kasomi | `acovia:poi_command/switch_to_kasomi` |
-| 97 | 切换到登录服 | `acovia:poi_command/switch_to_login` |
+| 96 | 当前服务器（仅提示） | `acovia:poi_command/switch_to_acovia` |
+| 97 | 切换到 Kasomi | `acovia:poi_command/switch_to_kasomi` |
+| 98 | 切换到 Create | `acovia:poi_command/switch_to_create` |
+| 99 | 切换到登录服 | `acovia:poi_command/switch_to_login` |
 | 其他 | 未定义 | 由 `reserved_state` 复位为 1 或 2 |
 
 监听器 `advancement/tick_listener/trigger_command_poi` 使用 `minecraft:tick` 触发器，条件为 **分数不在 1–2 之间**：
@@ -55,7 +57,7 @@
 
 因此：
 
-1. 分数不在 1–2 时触发，包括 0、64–73 与 96–97。`load` 对所有在线玩家执行 `enable`；未设置分数的玩家会被置为 0，随后由 `initialize_player` 初始化并复位为 1 或 2。
+1. 分数不在 1–2 时触发，包括 0、64–73 与 96–99。`load` 对所有在线玩家执行 `enable`；未设置分数的玩家会被置为 0，随后由 `initialize_player` 初始化并复位为 1 或 2。
 2. 奖励函数先撤回自身，再重新 `enable`，然后按分数分发。每个编码只处理一次。
 3. 进入具体处理函数后，先由 `poi_command/reserved_state` 把分数恢复为保留值，再执行加入队伍、传送等动作；未匹配任何编码时，分发末尾也会调用它复位。
 
@@ -90,7 +92,7 @@ dialog job_select
 | `dialog/menu.json` | `multi_action` | 顶层菜单：Jobs、Switch Server |
 | `dialog/job_select.json` | `multi_action` | 9 个职业按钮 + 离开职业；2 列；退出返回 `acovia:menu` |
 | `dialog/job_selected.json` | `notice` | 选择成功提示，只有一个 OK 按钮 |
-| `dialog/server_select.json` | `multi_action` | Login Server 与 Kasomi；退出返回 `acovia:menu` |
+| `dialog/server_select.json` | `multi_action` | Acovia:Currently、Kasomi、Create、Login；退出返回 `acovia:menu` |
 
 `job_select` 的每个按钮都是 `run_command`，命令为 `trigger command_poi set <code>`，编码必须与上表一致。新增或删除职业时，必须同时修改对话框按钮、`job/setup` 的队伍、`job/set/*`、`poi_command/select_*` 与分发函数中的编码分支。
 
@@ -139,7 +141,7 @@ execute if entity @s[advancements={acovia:welcome_to_acovia=true}] run gamemode 
 5. 在 `hook/advancement/trigger_command_poi` 中分配新编码，并在 `job_select` 中添加按钮。
 6. 更新本页、[控制面板](/mc/docs/datapack/control-panel)与更新日志。
 
-编码 1、2 是保留值，不得分配给职业。`0`、`64–73`、`96–97` 已占用；新职业使用 `74–95`，新功能使用各自区段（`3–31` 状态、`32–63` 控制面板保留、`98–127` 传送保留），不要直接占用保留区。
+编码 1、2 是保留值，不得分配给职业。`0`、`64–73`、`96–99` 已占用；新职业使用 `74–95`，新功能使用各自区段（`3–31` 状态、`32–63` 控制面板保留、`100–127` 传送保留），不要直接占用保留区。
 
 ## 验证
 

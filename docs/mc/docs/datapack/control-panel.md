@@ -93,12 +93,14 @@ item modify entity @a weapon.* acovia:rearm_control_panel
 
 两个子菜单的 `exit_action` 都返回 `acovia:menu`。菜单的具体跳转与 `command_poi` 协议见[职业与菜单](/mc/docs/datapack/jobs)。
 
-`server_select` 提供两个按钮：
+`server_select` 提供四个按钮：
 
-| 按钮 | `trigger command_poi set` | 后续函数 | 目标 |
+| 按钮 | `trigger command_poi set` | 处理函数 | 目标 |
 | --- | --- | --- | --- |
-| Login Server | 97 | `acovia:transfer/login` | `calc.acovia.net:10500` |
-| Kasomi | 96 | `acovia:transfer/kasomi` | `calc.acovia.net:30500` |
+| Acovia:Currently | 96 | `acovia:poi_command/switch_to_acovia` | 不传送；显示当前服务器提示 |
+| Kasomi | 97 | `acovia:poi_command/switch_to_kasomi` → `acovia:transfer/kasomi` | `calc.acovia.net:30500` |
+| Create | 98 | `acovia:poi_command/switch_to_create` → `acovia:transfer/create` | `calc.acovia.net:40500` |
+| Login | 99 | `acovia:poi_command/switch_to_login` → `acovia:transfer/login` | `calc.acovia.net:10500` |
 
 跨服传送使用 26.x 的 `/transfer` 命令，客户端会直接切换服务器，不经过代理排队。
 

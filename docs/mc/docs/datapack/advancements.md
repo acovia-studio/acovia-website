@@ -49,9 +49,9 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 
 ### beyond_border
 
-`tick_listener/beyond_border` 使用 `minecraft:location` 触发器，条件为判据 `acovia:is_beyond_border`。`location` 每 20 tick 触发一次；只要玩家仍在越界区域，奖励函数撤回后下一周期会再次触发，因此会持续掉血，与是否移动无关。
+`tick_listener/beyond_border` 使用 `minecraft:location` 触发器，条件为判据 `acovia:is_beyond_border`。`location` 每 20 tick 触发一次；只要玩家仍在越界区域，奖励函数撤回后下一周期会再次触发，因此提示会持续显示，与是否移动无关。
 
-奖励函数 `hook/advancement/border_tip` 先撤回进度，再显示 actionbar 并调用 `hook/border_damage`。伤害为 2 点魔法伤害，并生成粒子。判定与豁免区域见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
+奖励函数 `hook/advancement/border_tip` 先撤回进度，再显示 actionbar。越界不造成伤害。判定与豁免区域见[多维度](/mc/docs/datapack/dimensions#边界与保护)。
 
 ### trigger_command_poi
 
@@ -79,7 +79,7 @@ tick_listener/beyond_border tick_listener/trigger_command_poi
 
 | 判据 | 条件 | 用途 |
 | --- | --- | --- |
-| `acovia:is_beyond_border` | 位于主世界，且位置既不在 `x,z ∈ [-512, 512]` 内，也不在东侧保留区 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 内 | 边界提示与伤害 |
+| `acovia:is_beyond_border` | 位于主世界，且位置既不在 `x,z ∈ [-512, 512]` 内，也不在东侧保留区 `x ∈ [4096, 6144]`、`z ∈ [-1024, 1024]` 内 | 越界提示 |
 | `acovia:has_permission` | 主手持有匹配作者、标题、页内容与 `custom_data` 的成书 | 未接入；供外部命令或插件调用 |
 | `acovia:item_is_empty` | `entity_properties.slots: {}` | 未被引用 |
 

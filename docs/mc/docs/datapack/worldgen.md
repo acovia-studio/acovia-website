@@ -69,7 +69,7 @@
 `ancient_flower` 与 `ancient_grass` 为 `simple_block` 地物，使用 `rule_based_state_provider`：仅当目标位置可存活 `tall_grass` 时放置。
 
 - `ancient_grass` 的权重为：矮草 20、高草 40、蕨 20、灌木 20。
-- `ancient_flower` 的权重表由 `flower.list` 生成。该列表当前含 31 项，过滤以 `leaves` 结尾的 2 项后得到 29 项，每项权重 100。`get_all_flower.py` 读取 `flower.list`，过滤以 `leaves` 结尾的条目，并重写 `ancient_flower.json` 的权重表。
+- `ancient_flower` 的权重表由 `flower.list` 生成。该列表当前含 32 项，过滤以 `leaves` 结尾的 2 项后得到 30 项，每项权重 100。`get_all_flower.py` 读取 `flower.list`，过滤以 `leaves` 结尾的条目，并重写 `ancient_flower.json` 的权重表。
 
 新增花朵时，必须更新 `flower.list`，在 `data/acovia/worldgen/configured_feature/` 目录运行 `python3 get_all_flower.py`，并检查 `configured_feature` 中的引用。脚本使用相对路径，换目录运行会读不到 `flower.list`。
 
