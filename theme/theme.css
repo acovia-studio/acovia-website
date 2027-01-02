@@ -2,6 +2,7 @@
   --bg-color: #0f0d0b;
   --bg-image: url("https://repo.acovia.net/resources/web/webp/acovia-7.webp");
   --bg-position: 58% center;
+
   --bg: var(--bg-color);
   --bg-elev: light-dark(#f6ece2e8, #1c1712e8);
   --surface: light-dark(#f6ece2e8, #1c1712e8);
@@ -26,19 +27,25 @@
   --code-ink: light-dark(#1a1612, #f4ece4);
   --code-muted: light-dark(#7f674f, #cfbfaf);
   --code-block-border: var(--line-strong);
-  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --serif: "Noto Serif SC", "Songti SC", serif;
-  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", "Liberation Mono", Consolas, monospace;
 
-  --main-pad-top: 20px;
-  --main-pad-x: 20px;
   --shell-gap: 20px;
   --doc-page-pad-x: 32px;
   --doc-page-pad-y: 32px;
+  --outline-margin-top: 20px;
   --radius-md: 16px;
   --radius-sm: 10px;
   --radius-xs: 6px;
+
+  /* project-local */
   --sidebar-inset: 20px;
+}
+
+@media (min-width: 961px) {
+  :root {
+    --main-pad-top: 20px;
+    --main-pad-x: 20px;
+  }
 }
 
 body::before {
@@ -91,7 +98,6 @@ body::before {
   box-sizing: border-box;
   top: calc(var(--topbar-h) + var(--sidebar-inset));
   left: var(--sidebar-inset);
-  width: min(320px, 100vw - var(--sidebar-inset) * 2);
   height: calc(100vh - var(--topbar-h) - var(--sidebar-inset) * 2);
   background-color: var(--bg-elev);
 }
@@ -145,10 +151,6 @@ body::before {
 }
 
 @media (max-width: 960px) {
-  .sidebar {
-    top: calc(var(--topbar-h) + var(--sidebar-inset));
-  }
-
   :root {
     --bg-elev: light-dark(#f6ece2, #1c1712);
   }
